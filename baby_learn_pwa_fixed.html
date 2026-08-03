@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#FF6B6B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="宝宝学习乐园">
+<meta name="description" content="学龄前儿童英语、粤语、古诗、认字、数学学习工具">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect fill='%23FF6B6B' width='192' height='192' rx='40'/%3E%3Ctext x='96' y='130' font-size='110' text-anchor='middle'%3E🌟%3C/text%3E%3C/svg%3E">
+<title>宝宝学习乐园</title>
+<style>
+:root{--c1:#FF9AA2;--c2:#FFB7B2;--c3:#FFDAC1;--c4:#E2F0CB;--c5:#B5EAD7;--c6:#C7CEEA;--c7:#F8B195;--c8:#F67280;--bg:#FFF8F0;--text:#5D4E6D;--card:#FFFFFF;--shadow:0 4px 15px rgba(0,0,0,0.08)}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html,body{height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--text)}
+.page{position:absolute;top:0;left:0;width:100%;height:100%;display:none;flex-direction:column;overflow:hidden}
+.page.active{display:flex}
+
+/* 安装提示 */
+.install-bar{display:none;align-items:center;justify-content:space-between;padding:10px 14px;background:linear-gradient(135deg,#FF6B6B,#FF8E8E);color:#FFF;font-size:13px}
+.install-bar.show{display:flex}
+.install-bar button{padding:6px 14px;border-radius:12px;border:none;background:#FFF;color:#FF6B6B;font-size:12px;font-weight:700;cursor:pointer}
+
+/* 启动页 */
+#splash{background:linear-gradient(135deg,#FFF8F0 0%,#FFE4E1 50%,#E2F0CB 100%);justify-content:center;align-items:center;text-align:center;padding:20px}
+#splash .splash-icon{font-size:72px;margin-bottom:16px;animation:bounce 2s infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+#splash h1{font-size:28px;color:#FF6B6B;margin-bottom:8px;text-shadow:2px 2px 0 #FFE4E1}
+#splash p{color:#999;font-size:13px;margin-bottom:24px;line-height:1.6}
+.start-btn{padding:14px 44px;border-radius:28px;border:none;background:linear-gradient(135deg,#FF6B6B,#FF8E8E);color:#FFF;font-size:18px;font-weight:700;cursor:pointer;box-shadow:0 6px 20px rgba(255,107,107,0.4);transition:transform .2s;margin-bottom:12px}
+.start-btn:active{transform:scale(.95)}
+.test-voice-btn{padding:10px 32px;border-radius:20px;border:2px solid #FF6B6B;background:#FFF;color:#FF6B6B;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:12px}
+.browser-tip{margin-top:16px;padding:12px 16px;background:rgba(255,255,255,.85);border-radius:14px;font-size:12px;color:#666;max-width:90%;line-height:1.6;text-align:left;display:none}
+.browser-tip.show{display:block}
+.browser-tip .tip-title{font-weight:700;color:#FF6B6B;margin-bottom:4px;font-size:13px}
+.chrome-btn{display:inline-block;margin-top:8px;padding:8px 20px;background:#4285F4;color:#FFF;border-radius:16px;text-decoration:none;font-size:13px;font-weight:700}
+.voice-status{margin-top:12px;font-size:12px;color:#888;padding:6px 14px;background:rgba(255,255,255,.7);border-radius:16px;display:none;align-items:center;gap:6px}
+.voice-status.show{display:inline-flex}
+.voice-status.ok{color:#28A745}
+.voice-status.warn{color:#FF9800}
+
+/* 首页 */
+#home{background:linear-gradient(135deg,#FFF8F0 0%,#FFE4E1 50%,#E2F0CB 100%)}
+.home-header{text-align:center;padding:4vh 15px 2vh;position:relative}
+.home-header h1{font-size:26px;color:#FF6B6B;text-shadow:2px 2px 0 #FFE4E1;letter-spacing:2px}
+.home-header p{font-size:12px;color:#999;margin-top:4px}
+.settings-btn{position:absolute;right:15px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.8);border:none;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 12px 12px;flex:1;overflow-y:auto}
+.home-card{background:var(--card);border-radius:20px;padding:18px 10px;text-align:center;box-shadow:var(--shadow);transition:transform .2s;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:110px;border:3px solid transparent;position:relative}
+.home-card:active{transform:scale(.95)}
+.home-card .icon{font-size:40px;margin-bottom:6px;filter:drop-shadow(2px 2px 2px rgba(0,0,0,.1))}
+.home-card .label{font-size:15px;font-weight:700;color:var(--text)}
+.home-card .sub{font-size:10px;color:#AAA;margin-top:2px}
+.home-card .progress-tag{position:absolute;top:6px;right:6px;background:linear-gradient(135deg,#FF6B6B,#FF8E8E);color:#FFF;font-size:9px;padding:2px 6px;border-radius:8px;font-weight:700}
+.home-card:nth-child(1){border-color:#FF9AA2;background:linear-gradient(135deg,#FFF 0%,#FFF0F0 100%)}
+.home-card:nth-child(2){border-color:#C7CEEA;background:linear-gradient(135deg,#FFF 0%,#F0F0FF 100%)}
+.home-card:nth-child(3){border-color:#B5EAD7;background:linear-gradient(135deg,#FFF 0%,#F0FFF5 100%)}
+.home-card:nth-child(4){border-color:#FFDAC1;background:linear-gradient(135deg,#FFF 0%,#FFF5F0 100%)}
+.home-card:nth-child(5){border-color:#E2F0CB;background:linear-gradient(135deg,#FFF 0%,#F5FFF0 100%)}
+.stats-bar{display:flex;justify-content:space-around;padding:10px;background:rgba(255,255,255,.6);border-radius:12px;margin:0 10px 8px}
+.stat-item{text-align:center}
+.stat-num{font-size:20px;font-weight:800;color:#FF6B6B}
+.stat-label{font-size:10px;color:#999;margin-top:2px}
+.calendar-strip{display:flex;gap:5px;overflow-x:auto;padding:6px 10px;scrollbar-width:none;margin-bottom:4px}
+.calendar-strip::-webkit-scrollbar{display:none}
+.day-pill{min-width:40px;height:46px;border-radius:12px;background:#FFF;border:2px solid #EEE;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;color:#999}
+.day-pill.done{border-color:#B5EAD7;background:#F0FFF8;color:#2A9D8F}
+.day-pill.today{border-color:#FF6B6B;background:#FFF0F0;color:#FF6B6B}
+.day-pill .day-name{font-size:8px;margin-bottom:1px}
+.day-pill .day-num{font-size:13px;font-weight:700}
+.day-pill .day-check{font-size:10px;margin-top:1px}
+
+/* 设置页 */
+.settings-page{background:#FFF}
+.settings-list{padding:10px 15px}
+.settings-item{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid #F0F0F0}
+.settings-item .label{font-size:15px;font-weight:600;color:var(--text)}
+.settings-item .desc{font-size:11px;color:#AAA;margin-top:2px}
+.settings-item .value{font-size:14px;color:#888}
+.settings-btn-action{width:100%;padding:14px;margin-top:10px;border-radius:14px;border:2px solid #FF6B6B;background:#FFF;color:#FF6B6B;font-size:15px;font-weight:700;cursor:pointer}
+.settings-btn-action.danger{border-color:#DC3545;color:#DC3545}
+.settings-btn-action.primary{border:none;background:linear-gradient(135deg,#FF6B6B,#FF8E8E);color:#FFF}
+
+/* 顶部导航 */
+.top-bar{display:flex;align-items:center;padding:8px 10px;background:rgba(255,255,255,.9);backdrop-filter:blur(10px);border-bottom:1px solid rgba(0,0,0,.05);z-index:10}
+.back-btn{width:32px;height:32px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;border:none;color:var(--text)}
+.top-title{flex:1;text-align:center;font-size:15px;font-weight:700;margin-right:32px}
+.stars-display{display:flex;align-items:center;gap:3px;font-size:12px;color:#FFB800;font-weight:700}
+.voice-toggle{width:32px;height:32px;border-radius:50%;border:none;background:#FFF0F0;color:#FF6B6B;font-size:14px;cursor:pointer;margin-left:6px;display:flex;align-items:center;justify-content:center}
+
+/* 内容区 */
+.content{flex:1;overflow-y:auto;padding:10px;position:relative}
+
+/* 卡片式 */
+.swipe-card{background:var(--card);border-radius:22px;padding:22px 16px;text-align:center;box-shadow:var(--shadow);margin-bottom:12px;min-height:38vh;display:flex;flex-direction:column;justify-content:center;position:relative;transition:all .3s}
+.swipe-card .emoji-display{font-size:64px;margin-bottom:10px;line-height:1}
+.swipe-card .main-text{font-size:34px;font-weight:800;color:var(--text);margin-bottom:5px;line-height:1.2}
+.swipe-card .sub-text{font-size:16px;color:#888;margin-bottom:3px}
+.swipe-card .phonetic{font-size:13px;color:#AAA;font-family:'Courier New',monospace}
+.swipe-card .progress-dots{display:flex;justify-content:center;gap:4px;margin-top:12px}
+.dot{width:6px;height:6px;border-radius:50%;background:#DDD;transition:all .3s}
+.dot.active{width:16px;border-radius:3px;background:var(--c8)}
+.dot.learned{background:#B5EAD7}
+.swipe-hint{text-align:center;font-size:10px;color:#CCC;margin-top:8px}
+.learned-badge{display:inline-block;margin-top:8px;padding:4px 12px;background:#E8F5E9;color:#2E7D32;border-radius:12px;font-size:11px;font-weight:700}
+
+/* 控制按钮 */
+.controls{display:flex;gap:8px;justify-content:center;padding:0 12px 12px;flex-wrap:wrap}
+.ctrl-btn{flex:1;min-width:60px;height:44px;border-radius:12px;border:none;font-size:13px;font-weight:700;color:#FFF;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:3px;box-shadow:0 4px 10px rgba(0,0,0,.15);transition:transform .1s}
+.ctrl-btn:active{transform:scale(.95)}
+.btn-play{background:linear-gradient(135deg,#FF6B6B,#FF8E8E)}
+.btn-next{background:linear-gradient(135deg,#4ECDC4,#6EE7DE)}
+.btn-prev{background:linear-gradient(135deg,#C7CEEA,#A8B5E0)}
+.btn-record{background:linear-gradient(135deg,#FFB347,#FFCC33);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,179,71,.4)}50%{box-shadow:0 0 0 10px rgba(255,179,71,0)}}
+
+/* 分类选择 */
+.category-list{display:flex;gap:6px;overflow-x:auto;padding:6px 10px;scrollbar-width:none}
+.category-list::-webkit-scrollbar{display:none}
+.cat-btn{padding:5px 12px;border-radius:16px;border:2px solid #DDD;background:#FFF;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;transition:all .2s;color:var(--text);position:relative}
+.cat-btn.active{border-color:#FF6B6B;background:#FFF0F0;color:#FF6B6B}
+.cat-btn .cat-progress{position:absolute;top:-4px;right:-4px;background:#4ECDC4;color:#FFF;font-size:8px;padding:1px 4px;border-radius:6px;font-weight:700}
+
+/* 古诗 */
+.poem-card{background:var(--card);border-radius:20px;padding:18px;box-shadow:var(--shadow);margin-bottom:10px}
+.poem-title{font-size:18px;font-weight:800;text-align:center;margin-bottom:3px;color:#5D4E6D}
+.poem-author{font-size:12px;color:#999;text-align:center;margin-bottom:12px}
+.poem-line{font-size:17px;line-height:1.9;text-align:center;color:var(--text);cursor:pointer;padding:4px;border-radius:8px;transition:background .2s;margin-bottom:3px}
+.poem-line:hover{background:rgba(0,0,0,.03)}
+.poem-line .py{font-size:11px;color:#AAA;display:block;line-height:1.3}
+.poem-line.learned{background:#E8F5E9}
+.poem-translation{margin-top:14px;padding-top:12px;border-top:1px dashed #EEE;font-size:12px;color:#888;line-height:1.7}
+.poem-nav{display:flex;gap:8px;justify-content:center;padding:0 12px 12px}
+
+/* 计算 */
+.math-game{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;padding:12px}
+.math-level{display:flex;gap:5px;margin-bottom:12px;flex-wrap:wrap;justify-content:center}
+.level-btn{padding:5px 10px;border-radius:12px;border:2px solid #DDD;background:#FFF;font-size:11px;font-weight:600;cursor:pointer}
+.level-btn.active{border-color:#4ECDC4;background:#E0F7F5;color:#2A9D8F}
+.math-problem{font-size:42px;font-weight:800;color:var(--text);margin:16px 0;letter-spacing:5px}
+.math-choices{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;width:100%;max-width:320px}
+.choice-btn{height:56px;border-radius:16px;border:3px solid #EEE;background:#FFF;font-size:24px;font-weight:800;color:var(--text);cursor:pointer;box-shadow:var(--shadow);transition:all .15s;display:flex;align-items:center;justify-content:center}
+.choice-btn:active{transform:scale(.92)}
+.choice-btn.correct{background:#D4EDDA;border-color:#28A745;color:#155724;animation:correctPop .4s}
+.choice-btn.wrong{background:#F8D7DA;border-color:#DC3545;color:#721C24;animation:shake .4s}
+@keyframes correctPop{0%{transform:scale(1)}50%{transform:scale(1.1)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-8px)}80%{transform:translateX(8px)}}
+.math-score{display:flex;gap:10px;margin-top:18px;font-size:12px;color:#888}
+.score-item{display:flex;align-items:center;gap:3px}
+
+/* 认字 */
+.hanzi-big{font-size:80px;font-weight:800;color:var(--text);text-align:center;margin:12px 0;line-height:1;font-family:'KaiTi','STKaiti','楷体',serif}
+.hanzi-info{text-align:center;margin-bottom:12px}
+.hanzi-pinyin{font-size:22px;color:#FF6B6B;font-weight:700;margin-bottom:3px}
+.hanzi-strokes{font-size:12px;color:#AAA}
+.hanzi-meaning{font-size:15px;color:#666;margin-top:6px}
+.hanzi-example{background:#FFF8F0;border-radius:14px;padding:12px;margin-top:12px;font-size:14px;color:#666}
+
+/* 奖励弹窗 */
+.modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;z-index:100;backdrop-filter:blur(5px)}
+.modal-overlay.show{display:flex}
+.modal-box{background:#FFF;border-radius:24px;padding:30px 22px;text-align:center;max-width:280px;width:85%;box-shadow:0 20px 60px rgba(0,0,0,.2);animation:modalIn .3s}
+@keyframes modalIn{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-box .reward-emoji{font-size:50px;margin-bottom:10px}
+.modal-box h3{font-size:18px;color:var(--text);margin-bottom:6px}
+.modal-box p{font-size:12px;color:#888;margin-bottom:16px}
+.modal-btn{padding:10px 24px;border-radius:16px;border:none;background:linear-gradient(135deg,#FF6B6B,#FF8E8E);color:#FFF;font-size:14px;font-weight:700;cursor:pointer}
+
+/* 确认弹窗 */
+.confirm-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:200;backdrop-filter:blur(5px)}
+.confirm-overlay.show{display:flex}
+.confirm-box{background:#FFF;border-radius:20px;padding:24px 20px;text-align:center;max-width:280px;width:80%;box-shadow:0 16px 50px rgba(0,0,0,.2)}
+.confirm-box h4{font-size:16px;color:var(--text);margin-bottom:8px}
+.confirm-box p{font-size:12px;color:#888;margin-bottom:16px;line-height:1.6}
+.confirm-btns{display:flex;gap:10px;justify-content:center}
+.confirm-btns button{flex:1;padding:10px 0;border-radius:12px;border:none;font-size:14px;font-weight:700;cursor:pointer}
+.confirm-btns .btn-cancel{background:#F0F0F0;color:#666}
+.confirm-btns .btn-confirm{background:#DC3545;color:#FFF}
+
+/* Toast */
+.toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.75);color:#FFF;padding:10px 18px;border-radius:10px;font-size:12px;z-index:300;display:none;pointer-events:none;max-width:80%;text-align:center}
+.toast.show{display:block;animation:fadeIn .3s}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* 视觉反馈 */
+.visual-burst{animation:burst .6s}
+@keyframes burst{0%{transform:scale(1)}30%{transform:scale(1.15);color:#FF6B6B}60%{transform:scale(0.95)}100%{transform:scale(1)}}
+
+/* 模式标签 */
+.mode-tag{position:fixed;top:8px;right:8px;padding:4px 10px;border-radius:10px;font-size:10px;font-weight:700;z-index:50;backdrop-filter:blur(4px)}
+.mode-tag.voice{background:rgba(40,167,69,.15);color:#28A745}
+.mode-tag.sound{background:rgba(255,152,0,.15);color:#FF9800}
+.mode-tag.mute{background:rgba(153,153,153,.15);color:#999}
+
+/* 进度条 */
+.progress-bar{width:100%;height:6px;background:#EEE;border-radius:3px;margin-top:8px;overflow:hidden}
+.progress-bar .fill{height:100%;background:linear-gradient(90deg,#FF6B6B,#FF8E8E);border-radius:3px;transition:width .3s}
+
+/* 底部安全区 */
+.safe-bottom{padding-bottom:env(safe-area-inset-bottom,12px)}
+</style>
+</head>
+<body>
+
+<!-- 安装提示 -->
+<div class="install-bar" id="installBar">
+<span>📲 添加到主屏幕，像App一样使用</span>
+<button onclick="installPWA()">安装</button>
+<button onclick="dismissInstall()" style="background:transparent;color:#FFF;font-size:16px;margin-left:4px">✕</button>
+</div>
+
+<!-- 启动页 -->
+<div id="splash" class="page active">
+<div class="splash-icon">🌟</div>
+<h1>宝宝学习乐园</h1>
+<p>每天进步一点点<br>快乐学习每一天</p>
+<button class="start-btn" onclick="initApp()">🚀 开始学习</button>
+<button class="test-voice-btn" onclick="testVoice()">🔊 测试语音</button>
+<div class="voice-status" id="voiceStatus"></div>
+<div class="browser-tip" id="browserTip">
+<div class="tip-title">⚠️ 当前浏览器不支持语音朗读</div>
+<div id="tipContent">检测到您使用的是 <b id="browserName">未知浏览器</b>，该浏览器未开放语音功能。</div>
+<div style="margin-top:6px">建议：</div>
+<div style="margin-top:4px;padding-left:12px">
+• 点击右上角"..."→"在浏览器打开"<br>
+• 或安装 Chrome / Edge 浏览器
+</div>
+<a class="chrome-btn" href="https://www.google.cn/chrome/" target="_blank">⬇️ 下载 Chrome</a>
+</div>
+<p style="margin-top:12px;font-size:10px;color:#BBB">点击"开始学习"进入（无语音也能用）</p>
+</div>
+
+<!-- 首页 -->
+<div id="home" class="page">
+<div class="home-header">
+<h1>🌟 宝宝学习乐园</h1>
+<p>今天也要加油哦！</p>
+<button class="settings-btn" onclick="goTo('settings')">⚙️</button>
+</div>
+<div class="stats-bar">
+<div class="stat-item"><div class="stat-num" id="totalStars">0</div><div class="stat-label">⭐ 星星</div></div>
+<div class="stat-item"><div class="stat-num" id="totalDays">0</div><div class="stat-label">📅 天数</div></div>
+<div class="stat-item"><div class="stat-num" id="todayCount">0</div><div class="stat-label">📖 今天</div></div>
+</div>
+<div class="calendar-strip" id="calendarStrip"></div>
+<div class="home-grid">
+<div class="home-card" onclick="goTo('english')">
+<div class="icon">🔤</div>
+<div class="label">英语跟读</div>
+<div class="sub">200+ 单词 · 14类</div>
+<span class="progress-tag" id="enProgressTag">0%</span>
+</div>
+<div class="home-card" onclick="goTo('cantonese')">
+<div class="icon">🗣️</div>
+<div class="label">粤语跟读</div>
+<div class="sub">120+ 词汇 · 11类</div>
+<span class="progress-tag" id="caProgressTag">0%</span>
+</div>
+<div class="home-card" onclick="goTo('poem')">
+<div class="icon">📜</div>
+<div class="label">古诗跟读</div>
+<div class="sub">25首经典唐诗</div>
+<span class="progress-tag" id="poProgressTag">0%</span>
+</div>
+<div class="home-card" onclick="goTo('hanzi')">
+<div class="icon">✍️</div>
+<div class="label">快乐认字</div>
+<div class="sub">200+ 汉字 · 四级</div>
+<span class="progress-tag" id="hzProgressTag">0%</span>
+</div>
+<div class="home-card" onclick="goTo('math')" style="grid-column:1/-1">
+<div class="icon">🔢</div>
+<div class="label">数学计算</div>
+<div class="sub">加减法 · 5/10/20/50以内</div>
+<span class="progress-tag" id="maProgressTag">0题</span>
+</div>
+</div>
+</div>
+
+<!-- 设置页 -->
+<div id="settings" class="page settings-page">
+<div class="top-bar">
+<button class="back-btn" onclick="goTo('home')">←</button>
+<div class="top-title">⚙️ 设置</div>
+</div>
+<div class="content">
+<div class="settings-list">
+<div class="settings-item">
+<div>
+<div class="label">📊 学习进度</div>
+<div class="desc">查看各模块学习情况</div>
+</div>
+<div class="value" id="totalProgress">0%</div>
+</div>
+<div class="settings-item">
+<div>
+<div class="label">🔊 语音模式</div>
+<div class="desc">当前：自动检测</div>
+</div>
+<div class="value" id="voiceModeText">检测中</div>
+</div>
+<div class="settings-item">
+<div>
+<div class="label">📅 开始学习日期</div>
+<div class="desc">第一次使用本工具</div>
+</div>
+<div class="value" id="firstUseDate">--</div>
+</div>
+<div class="settings-item">
+<div>
+<div class="label">📖 累计学习次数</div>
+<div class="desc">所有模块点击学习的总次数</div>
+</div>
+<div class="value" id="totalStudyCount">0</div>
+</div>
+</div>
+<div style="padding:0 15px;margin-top:10px">
+<button class="settings-btn-action primary" onclick="exportData()">💾 导出学习数据</button>
+<button class="settings-btn-action" onclick="importData()">📥 导入学习数据</button>
+<button class="settings-btn-action danger" onclick="showResetConfirm()">🗑️ 重置所有进度</button>
+</div>
+<input type="file" id="importFile" style="display:none" accept=".json" onchange="handleImport(event)">
+</div>
+</div>
+
+<!-- 英语 -->
+<div id="english" class="page">
+<div class="top-bar">
+<button class="back-btn" onclick="goTo('home')">←</button>
+<div class="top-title">🔤 英语跟读</div>
+<div class="stars-display">⭐ <span id="enStars">0</span></div>
+<button class="voice-toggle" id="enVoiceToggle" onclick="toggleVoice('en')">🔊</button>
+</div>
+<div class="category-list" id="enCategories"></div>
+<div class="content" id="enContent"></div>
+<div class="controls safe-bottom">
+<button class="ctrl-btn btn-prev" onclick="prevCard('en')">⬅️</button>
+<button class="ctrl-btn btn-play" onclick="speakCurrent('en')">🔊 读</button>
+<button class="ctrl-btn btn-record" onclick="speakCurrent('en',true)">🎤 跟</button>
+<button class="ctrl-btn btn-next" onclick="nextCard('en')">➡️</button>
+</div>
+</div>
+
+<!-- 粤语 -->
+<div id="cantonese" class="page">
+<div class="top-bar">
+<button class="back-btn" onclick="goTo('home')">←</button>
+<div class="top-title">🗣️ 粤语跟读</div>
+<div class="stars-display">⭐ <span id="caStars">0</span></div>
+<button class="voice-toggle" id="caVoiceToggle" onclick="toggleVoice('ca')">🔊</button>
+</div>
+<div class="category-list" id="caCategories"></div>
+<div class="content" id="caContent"></div>
+<div class="controls safe-bottom">
+<button class="ctrl-btn btn-prev" onclick="prevCard('ca')">⬅️</button>
+<button class="ctrl-btn btn-play" onclick="speakCurrent('ca')">🔊 读</button>
+<button class="ctrl-btn btn-record" onclick="speakCurrent('ca',true)">🎤 跟</button>
+<button class="ctrl-btn btn-next" onclick="nextCard('ca')">➡️</button>
+</div>
+</div>
+
+<!-- 古诗 -->
+<div id="poem" class="page">
+<div class="top-bar">
+<button class="back-btn" onclick="goTo('home')">←</button>
+<div class="top-title">📜 古诗跟读</div>
+<div class="stars-display">⭐ <span id="poStars">0</span></div>
+<button class="voice-toggle" id="poVoiceToggle" onclick="toggleVoice('po')">🔊</button>
+</div>
+<div class="content" id="poemContent"></div>
+</div>
+
+<!-- 认字 -->
+<div id="hanzi" class="page">
+<div class="top-bar">
+<button class="back-btn" onclick="goTo('home')">←</button>
+<div class="top-title">✍️ 快乐认字</div>
+<div class="stars-display">⭐ <span id="hzStars">0</span></div>
+<button class="voice-toggle" id="hzVoiceToggle" onclick="toggleVoice('hz')">🔊</button>
+</div>
+<div class="category-list" id="hzCategories"></div>
+<div class="content" id="hzContent"></div>
+<div class="controls safe-bottom">
+<button class="ctrl-btn btn-prev" onclick="prevCard('hz')">⬅️</button>
+<button class="ctrl-btn btn-play" onclick="speakCurrent('hz')">🔊 读</button>
+<button class="ctrl-btn btn-record" onclick="speakCurrent('hz',true)">🎤 跟</button>
+<button class="ctrl-btn btn-next" onclick="nextCard('hz')">➡️</button>
+</div>
+</div>
+
+<!-- 计算 -->
+<div id="math" class="page">
+<div class="top-bar">
+<button class="back-btn" onclick="goTo('home')">←</button>
+<div class="top-title">🔢 数学计算</div>
+<div class="stars-display">⭐ <span id="maStars">0</span></div>
+</div>
+<div class="content" style="display:flex;flex-direction:column">
+<div class="math-level" id="mathLevels"></div>
+<div class="math-game">
+<div class="math-problem" id="mathProblem">1 + 1 = ?</div>
+<div class="math-choices" id="mathChoices"></div>
+<div class="math-score">
+<div class="score-item">✅ <span id="mathCorrect">0</span></div>
+<div class="score-item">❌ <span id="mathWrong">0</span></div>
+<div class="score-item">🔥 <span id="mathStreak">0</span></div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- 奖励弹窗 -->
+<div class="modal-overlay" id="rewardModal">
+<div class="modal-box">
+<div class="reward-emoji" id="rewardEmoji">🌟</div>
+<h3 id="rewardTitle">真棒！</h3>
+<p id="rewardText">获得1颗星星！</p>
+<button class="modal-btn" onclick="closeModal()">继续加油</button>
+</div>
+</div>
+
+<!-- 确认弹窗 -->
+<div class="confirm-overlay" id="confirmModal">
+<div class="confirm-box">
+<h4 id="confirmTitle">确认操作？</h4>
+<p id="confirmText">此操作不可撤销</p>
+<div class="confirm-btns">
+<button class="btn-cancel" onclick="closeConfirm()">取消</button>
+<button class="btn-confirm" id="confirmBtn" onclick="">确认</button>
+</div>
+</div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- 模式标签 -->
+<div class="mode-tag" id="modeTag"></div>
+
+<script>
+// ===================== PWA 注册 =====================
+(function(){
+// 1. 注册 Service Worker (Blob URL 方式，单文件即可运行)
+const swCode = `
+self.addEventListener('install', e => {
+  e.waitUntil(self.skipWaiting());
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(self.clients.claim());
+});
+self.addEventListener('fetch', e => {
+  e.respondWith(fetch(e.request).catch(() => new Response('Offline')));
+});
+`;
+if('serviceWorker' in navigator){
+  const blob = new Blob([swCode], {type: 'application/javascript'});
+  const swUrl = URL.createObjectURL(blob);
+  navigator.serviceWorker.register(swUrl).catch(()=>{});
+}
+
+// 2. 注册 Manifest (Blob URL 方式)
+const manifest = {
+  name: "宝宝学习乐园",
+  short_name: "学习乐园",
+  description: "学龄前儿童英语、粤语、古诗、认字、数学学习工具",
+  start_url: ".",
+  display: "standalone",
+  background_color: "#FFF8F0",
+  theme_color: "#FF6B6B",
+  orientation: "portrait",
+  icons: [
+    {src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect fill='%23FF6B6B' width='192' height='192' rx='40'/%3E%3Ctext x='96' y='130' font-size='110' text-anchor='middle'%3E🌟%3C/text%3E%3C/svg%3E", sizes: "192x192", type: "image/svg+xml"},
+    {src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect fill='%23FF6B6B' width='512' height='512' rx='80'/%3E%3Ctext x='256' y='340' font-size='280' text-anchor='middle'%3E🌟%3C/text%3E%3C/svg%3E", sizes: "512x512", type: "image/svg+xml"}
+  ]
+};
+const manifestBlob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
+const manifestUrl = URL.createObjectURL(manifestBlob);
+const link = document.createElement('link');
+link.rel = 'manifest';
+link.href = manifestUrl;
+document.head.appendChild(link);
+})();
+
+// ===================== 安装提示 =====================
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  setTimeout(() => {
+    if(!localStorage.getItem('installDismissed')){
+      document.getElementById('installBar').classList.add('show');
+    }
+  }, 2000);
+});
+function installPWA(){
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
+  }else{
+    showToast('请通过浏览器菜单「添加到主屏幕」');
+  }
+  document.getElementById('installBar').classList.remove('show');
+}
+function dismissInstall(){
+  localStorage.setItem('installDismissed', '1');
+  document.getElementById('installBar').classList.remove('show');
+}
+
+// ===================== 数据 =====================
+const DATA={
+english:{categories:[
+{id:'animals',name:'🐾 动物',items:[{en:'cat',cn:'猫',emoji:'🐱'},{en:'dog',cn:'狗',emoji:'🐶'},{en:'bird',cn:'鸟',emoji:'🐦'},{en:'fish',cn:'鱼',emoji:'🐟'},{en:'rabbit',cn:'兔子',emoji:'🐰'},{en:'elephant',cn:'大象',emoji:'🐘'},{en:'lion',cn:'狮子',emoji:'🦁'},{en:'monkey',cn:'猴子',emoji:'🐵'},{en:'panda',cn:'熊猫',emoji:'🐼'},{en:'duck',cn:'鸭子',emoji:'🦆'},{en:'frog',cn:'青蛙',emoji:'🐸'},{en:'pig',cn:'猪',emoji:'🐷'},{en:'bear',cn:'熊',emoji:'🐻'},{en:'tiger',cn:'老虎',emoji:'🐯'},{en:'horse',cn:'马',emoji:'🐴'},{en:'sheep',cn:'绵羊',emoji:'🐑'},{en:'cow',cn:'奶牛',emoji:'🐮'},{en:'mouse',cn:'老鼠',emoji:'🐭'},{en:'chicken',cn:'鸡',emoji:'🐔'},{en:'bee',cn:'蜜蜂',emoji:'🐝'}]},
+{id:'fruits',name:'🍎 水果',items:[{en:'apple',cn:'苹果',emoji:'🍎'},{en:'banana',cn:'香蕉',emoji:'🍌'},{en:'grape',cn:'葡萄',emoji:'🍇'},{en:'orange',cn:'橙子',emoji:'🍊'},{en:'peach',cn:'桃子',emoji:'🍑'},{en:'watermelon',cn:'西瓜',emoji:'🍉'},{en:'strawberry',cn:'草莓',emoji:'🍓'},{en:'cherry',cn:'樱桃',emoji:'🍒'},{en:'lemon',cn:'柠檬',emoji:'🍋'},{en:'mango',cn:'芒果',emoji:'🥭'},{en:'pineapple',cn:'菠萝',emoji:'🍍'},{en:'kiwi',cn:'猕猴桃',emoji:'🥝'},{en:'pear',cn:'梨',emoji:'🍐'},{en:'coconut',cn:'椰子',emoji:'🥥'},{en:'avocado',cn:'牛油果',emoji:'🥑'}]},
+{id:'colors',name:'🎨 颜色',items:[{en:'red',cn:'红色',emoji:'🔴'},{en:'blue',cn:'蓝色',emoji:'🔵'},{en:'green',cn:'绿色',emoji:'🟢'},{en:'yellow',cn:'黄色',emoji:'🟡'},{en:'purple',cn:'紫色',emoji:'🟣'},{en:'orange',cn:'橙色',emoji:'🟠'},{en:'black',cn:'黑色',emoji:'⚫'},{en:'white',cn:'白色',emoji:'⚪'},{en:'pink',cn:'粉色',emoji:'🩷'},{en:'brown',cn:'棕色',emoji:'🟤'},{en:'gray',cn:'灰色',emoji:'⬜'},{en:'gold',cn:'金色',emoji:'🟨'}]},
+{id:'numbers',name:'🔢 数字',items:[{en:'zero',cn:'零',emoji:'0️⃣'},{en:'one',cn:'一',emoji:'1️⃣'},{en:'two',cn:'二',emoji:'2️⃣'},{en:'three',cn:'三',emoji:'3️⃣'},{en:'four',cn:'四',emoji:'4️⃣'},{en:'five',cn:'五',emoji:'5️⃣'},{en:'six',cn:'六',emoji:'6️⃣'},{en:'seven',cn:'七',emoji:'7️⃣'},{en:'eight',cn:'八',emoji:'8️⃣'},{en:'nine',cn:'九',emoji:'9️⃣'},{en:'ten',cn:'十',emoji:'🔟'},{en:'eleven',cn:'十一',emoji:'11'},{en:'twelve',cn:'十二',emoji:'12'},{en:'twenty',cn:'二十',emoji:'20'},{en:'hundred',cn:'一百',emoji:'💯'}]},
+{id:'body',name:'👤 身体',items:[{en:'head',cn:'头',emoji:'👤'},{en:'eye',cn:'眼睛',emoji:'👁️'},{en:'ear',cn:'耳朵',emoji:'👂'},{en:'nose',cn:'鼻子',emoji:'👃'},{en:'mouth',cn:'嘴巴',emoji:'👄'},{en:'hand',cn:'手',emoji:'✋'},{en:'foot',cn:'脚',emoji:'🦶'},{en:'hair',cn:'头发',emoji:'💇'},{en:'face',cn:'脸',emoji:'😊'},{en:'arm',cn:'手臂',emoji:'💪'},{en:'leg',cn:'腿',emoji:'🦵'},{en:'finger',cn:'手指',emoji:'👆'},{en:'tooth',cn:'牙齿',emoji:'🦷'},{en:'tongue',cn:'舌头',emoji:'👅'},{en:'back',cn:'背',emoji:'🎒'}]},
+{id:'food',name:'🍔 食物',items:[{en:'rice',cn:'米饭',emoji:'🍚'},{en:'noodles',cn:'面条',emoji:'🍜'},{en:'bread',cn:'面包',emoji:'🍞'},{en:'egg',cn:'鸡蛋',emoji:'🥚'},{en:'milk',cn:'牛奶',emoji:'🥛'},{en:'cake',cn:'蛋糕',emoji:'🍰'},{en:'ice cream',cn:'冰淇淋',emoji:'🍦'},{en:'candy',cn:'糖果',emoji:'🍬'},{en:'chocolate',cn:'巧克力',emoji:'🍫'},{en:'cookie',cn:'饼干',emoji:'🍪'},{en:'hamburger',cn:'汉堡',emoji:'🍔'},{en:'pizza',cn:'披萨',emoji:'🍕'},{en:'soup',cn:'汤',emoji:'🍲'},{en:'meat',cn:'肉',emoji:'🍖'},{en:'vegetable',cn:'蔬菜',emoji:'🥬'}]},
+{id:'transport',name:'🚗 交通',items:[{en:'car',cn:'汽车',emoji:'🚗'},{en:'bus',cn:'公交车',emoji:'🚌'},{en:'train',cn:'火车',emoji:'🚂'},{en:'airplane',cn:'飞机',emoji:'✈️'},{en:'ship',cn:'轮船',emoji:'🚢'},{en:'bicycle',cn:'自行车',emoji:'🚲'},{en:'motorcycle',cn:'摩托车',emoji:'🏍️'},{en:'taxi',cn:'出租车',emoji:'🚕'},{en:'ambulance',cn:'救护车',emoji:'🚑'},{en:'fire truck',cn:'消防车',emoji:'🚒'},{en:'police car',cn:'警车',emoji:'🚓'},{en:'boat',cn:'小船',emoji:'⛵'},{en:'helicopter',cn:'直升机',emoji:'🚁'},{en:'rocket',cn:'火箭',emoji:'🚀'},{en:'subway',cn:'地铁',emoji:'🚇'}]},
+{id:'nature',name:'🌲 自然',items:[{en:'sun',cn:'太阳',emoji:'☀️'},{en:'moon',cn:'月亮',emoji:'🌙'},{en:'star',cn:'星星',emoji:'⭐'},{en:'cloud',cn:'云',emoji:'☁️'},{en:'rain',cn:'雨',emoji:'🌧️'},{en:'snow',cn:'雪',emoji:'❄️'},{en:'wind',cn:'风',emoji:'🌬️'},{en:'mountain',cn:'山',emoji:'⛰️'},{en:'river',cn:'河',emoji:'🏞️'},{en:'sea',cn:'大海',emoji:'🌊'},{en:'tree',cn:'树',emoji:'🌳'},{en:'flower',cn:'花',emoji:'🌸'},{en:'grass',cn:'草',emoji:'🌿'},{en:'leaf',cn:'树叶',emoji:'🍃'},{en:'fire',cn:'火',emoji:'🔥'}]},
+{id:'family',name:'👨‍👩‍👧 家人',items:[{en:'father',cn:'爸爸',emoji:'👨'},{en:'mother',cn:'妈妈',emoji:'👩'},{en:'brother',cn:'哥哥',emoji:'👦'},{en:'sister',cn:'姐姐',emoji:'👧'},{en:'baby',cn:'宝宝',emoji:'👶'},{en:'grandpa',cn:'爷爷',emoji:'👴'},{en:'grandma',cn:'奶奶',emoji:'👵'},{en:'friend',cn:'朋友',emoji:'🧑‍🤝‍🧑'},{en:'teacher',cn:'老师',emoji:'👨‍🏫'},{en:'doctor',cn:'医生',emoji:'👨‍⚕️'}]},
+{id:'actions',name:'🏃 动作',items:[{en:'run',cn:'跑',emoji:'🏃'},{en:'jump',cn:'跳',emoji:'🦘'},{en:'walk',cn:'走',emoji:'🚶'},{en:'swim',cn:'游泳',emoji:'🏊'},{en:'sleep',cn:'睡觉',emoji:'😴'},{en:'eat',cn:'吃',emoji:'🍽️'},{en:'drink',cn:'喝',emoji:'🥤'},{en:'read',cn:'读',emoji:'📖'},{en:'write',cn:'写',emoji:'✍️'},{en:'draw',cn:'画',emoji:'🎨'},{en:'sing',cn:'唱歌',emoji:'🎤'},{en:'dance',cn:'跳舞',emoji:'💃'},{en:'play',cn:'玩',emoji:'🎮'},{en:'cry',cn:'哭',emoji:'😭'},{en:'laugh',cn:'笑',emoji:'😄'}]},
+{id:'emotions',name:'😊 情绪',items:[{en:'happy',cn:'开心',emoji:'😊'},{en:'sad',cn:'难过',emoji:'😢'},{en:'angry',cn:'生气',emoji:'😠'},{en:'scared',cn:'害怕',emoji:'😨'},{en:'tired',cn:'累',emoji:'😫'},{en:'surprised',cn:'惊讶',emoji:'😲'},{en:'love',cn:'爱',emoji:'❤️'},{en:'shy',cn:'害羞',emoji:'😳'},{en:'sick',cn:'生病',emoji:'🤒'},{en:'sleepy',cn:'困',emoji:'🥱'}]},
+{id:'clothes',name:'👕 服装',items:[{en:'shirt',cn:'衬衫',emoji:'👕'},{en:'pants',cn:'裤子',emoji:'👖'},{en:'dress',cn:'裙子',emoji:'👗'},{en:'shoes',cn:'鞋子',emoji:'👟'},{en:'hat',cn:'帽子',emoji:'🧢'},{en:'coat',cn:'外套',emoji:'🧥'},{en:'socks',cn:'袜子',emoji:'🧦'},{en:'gloves',cn:'手套',emoji:'🧤'},{en:'scarf',cn:'围巾',emoji:'🧣'},{en:'glasses',cn:'眼镜',emoji:'👓'}]},
+{id:'shapes',name:'🔷 形状',items:[{en:'circle',cn:'圆形',emoji:'⭕'},{en:'square',cn:'正方形',emoji:'🟥'},{en:'triangle',cn:'三角形',emoji:'🔺'},{en:'star shape',cn:'星形',emoji:'⭐'},{en:'heart',cn:'心形',emoji:'❤️'},{en:'diamond',cn:'菱形',emoji:'🔷'},{en:'oval',cn:'椭圆形',emoji:'🥚'},{en:'rectangle',cn:'长方形',emoji:'▭'}]},
+{id:'daily',name:'🏠 日常',items:[{en:'house',cn:'房子',emoji:'🏠'},{en:'school',cn:'学校',emoji:'🏫'},{en:'bed',cn:'床',emoji:'🛏️'},{en:'table',cn:'桌子',emoji:'🪑'},{en:'chair',cn:'椅子',emoji:'💺'},{en:'book',cn:'书',emoji:'📖'},{en:'pen',cn:'笔',emoji:'🖊️'},{en:'bag',cn:'书包',emoji:'🎒'},{en:'ball',cn:'球',emoji:'⚽'},{en:'toy',cn:'玩具',emoji:'🧸'},{en:'phone',cn:'电话',emoji:'📱'},{en:'computer',cn:'电脑',emoji:'💻'},{en:'television',cn:'电视',emoji:'📺'},{en:'clock',cn:'时钟',emoji:'⏰'},{en:'bathroom',cn:'浴室',emoji:'🚿'}]}
+]},
+cantonese:{categories:[
+{id:'greet',name:'👋 问候',items:[{ca:'早晨',cn:'早上好',py:'zou2 san4',emoji:'☀️'},{ca:'午安',cn:'中午好',py:'ng5 on1',emoji:'🌤️'},{ca:'晚安',cn:'晚安',py:'maan5 on1',emoji:'🌙'},{ca:'你好',cn:'你好',py:'nei5 hou2',emoji:'👋'},{ca:'再见',cn:'再见',py:'zoi3 gin3',emoji:'👋'},{ca:'多谢',cn:'谢谢',py:'do1 ze6',emoji:'🙏'},{ca:'唔该',cn:'麻烦/请',py:'m4 goi1',emoji:'🙇'},{ca:'对唔住',cn:'对不起',py:'deoi3 m4 zyu6',emoji:'😔'},{ca:'唔紧要',cn:'没关系',py:'m4 gan2 jiu3',emoji:'😌'},{ca:'恭喜',cn:'恭喜',py:'gung1 hei2',emoji:'🎉'}]},
+{id:'food',name:'🍜 饮食',items:[{ca:'食饭',cn:'吃饭',py:'sik6 faan6',emoji:'🍚'},{ca:'饮水',cn:'喝水',py:'jam2 seoi2',emoji:'💧'},{ca:'食面',cn:'吃面',py:'sik6 min6',emoji:'🍜'},{ca:'食包',cn:'吃面包',py:'sik6 baau1',emoji:'🍞'},{ca:'食菜',cn:'吃菜',py:'sik6 coi3',emoji:'🥬'},{ca:'食鱼',cn:'吃鱼',py:'sik6 jyu4',emoji:'🐟'},{ca:'食蛋',cn:'吃蛋',py:'sik6 daan6',emoji:'🥚'},{ca:'食瓜',cn:'吃瓜',py:'sik6 gwaa1',emoji:'🍉'},{ca:'食糖',cn:'吃糖',py:'sik6 tong4',emoji:'🍬'},{ca:'饮茶',cn:'喝茶',py:'jam2 caa4',emoji:'🍵'},{ca:'食雪糕',cn:'吃冰淇淋',py:'sik6 syut3 gou1',emoji:'🍦'},{ca:'食蛋糕',cn:'吃蛋糕',py:'sik6 daan6 gou1',emoji:'🍰'},{ca:'食苹果',cn:'吃苹果',py:'sik6 ping4 gwo2',emoji:'🍎'},{ca:'食橙',cn:'吃橙子',py:'sik6 caang2',emoji:'🍊'},{ca:'食饭未',cn:'吃饭了吗',py:'sik6 faan6 mei6',emoji:'🍽️'}]},
+{id:'family',name:'👨‍👩‍👧 家人',items:[{ca:'爸爸',cn:'爸爸',py:'baa4 baa1',emoji:'👨'},{ca:'妈妈',cn:'妈妈',py:'maa4 maa1',emoji:'👩'},{ca:'爷爷',cn:'爷爷',py:'je4 je4',emoji:'👴'},{ca:'奶奶',cn:'奶奶',py:'naa4 naa4',emoji:'👵'},{ca:'哥哥',cn:'哥哥',py:'go4 go1',emoji:'👦'},{ca:'姐姐',cn:'姐姐',py:'ze4 ze1',emoji:'👧'},{ca:'弟弟',cn:'弟弟',py:'dai6 dai2',emoji:'👶'},{ca:'妹妹',cn:'妹妹',py:'mui6 mui2',emoji:'👶'},{ca:'公公',cn:'外公',py:'gung1 gung1',emoji:'👴'},{ca:'婆婆',cn:'外婆',py:'po4 po4',emoji:'👵'}]},
+{id:'daily',name:'🏠 日常',items:[{ca:'返学',cn:'上学',py:'faan1 hok6',emoji:'🎒'},{ca:'返屋企',cn:'回家',py:'faan1 uk1 kei2',emoji:'🏠'},{ca:'冲凉',cn:'洗澡',py:'cung1 loeng4',emoji:'🚿'},{ca:'瞓觉',cn:'睡觉',py:'fan3 gaau3',emoji:'😴'},{ca:'起身',cn:'起床',py:'hei2 san1',emoji:'🛏️'},{ca:'着衫',cn:'穿衣服',py:'zoek3 saam1',emoji:'👕'},{ca:'玩',cn:'玩',py:'waan2',emoji:'🎮'},{ca:'学习',cn:'学习',py:'hok6 zaap6',emoji:'📚'},{ca:'食饭',cn:'吃饭',py:'sik6 faan6',emoji:'🍚'},{ca:'做功课',cn:'做作业',py:'zou6 gung1 fo3',emoji:'📝'},{ca:'去街',cn:'上街',py:'heoi3 gaai1',emoji:'🛍️'},{ca:'搭车',cn:'坐车',py:'daap3 ce1',emoji:'🚌'},{ca:'开门',cn:'开门',py:'hoi1 mun4',emoji:'🚪'},{ca:'闩门',cn:'关门',py:'saan1 mun4',emoji:'🚪'},{ca:'开灯',cn:'开灯',py:'hoi1 dang1',emoji:'💡'}]},
+{id:'animals',name:'🐾 动物',items:[{ca:'猫',cn:'猫',py:'maau1',emoji:'🐱'},{ca:'狗',cn:'狗',py:'gau2',emoji:'🐶'},{ca:'雀',cn:'鸟',py:'zoek3',emoji:'🐦'},{ca:'鱼',cn:'鱼',py:'jyu4',emoji:'🐟'},{ca:'兔',cn:'兔子',py:'tou3',emoji:'🐰'},{ca:'牛',cn:'牛',py:'ngau4',emoji:'🐮'},{ca:'羊',cn:'羊',py:'joeng4',emoji:'🐑'},{ca:'猪',cn:'猪',py:'zyu1',emoji:'🐷'},{ca:'马',cn:'马',py:'maa5',emoji:'🐴'},{ca:'鸡',cn:'鸡',py:'gai1',emoji:'🐔'}]},
+{id:'numbers',name:'🔢 数字',items:[{ca:'一',cn:'一',py:'jat1',emoji:'1️⃣'},{ca:'二',cn:'二',py:'ji6',emoji:'2️⃣'},{ca:'三',cn:'三',py:'saam1',emoji:'3️⃣'},{ca:'四',cn:'四',py:'sei3',emoji:'4️⃣'},{ca:'五',cn:'五',py:'ng5',emoji:'5️⃣'},{ca:'六',cn:'六',py:'luk6',emoji:'6️⃣'},{ca:'七',cn:'七',py:'cat1',emoji:'7️⃣'},{ca:'八',cn:'八',py:'baat3',emoji:'8️⃣'},{ca:'九',cn:'九',py:'gau2',emoji:'9️⃣'},{ca:'十',cn:'十',py:'sap6',emoji:'🔟'},{ca:'百',cn:'百',py:'baak3',emoji:'💯'},{ca:'千',cn:'千',py:'cin1',emoji:'1000'}]},
+{id:'body',name:'👤 身体',items:[{ca:'头',cn:'头',py:'tau4',emoji:'👤'},{ca:'眼',cn:'眼睛',py:'ngaan5',emoji:'👁️'},{ca:'耳仔',cn:'耳朵',py:'ji5 zai2',emoji:'👂'},{ca:'鼻',cn:'鼻子',py:'bei6',emoji:'👃'},{ca:'口',cn:'嘴巴',py:'hau2',emoji:'👄'},{ca:'手',cn:'手',py:'sau2',emoji:'✋'},{ca:'脚',cn:'脚',py:'goek3',emoji:'🦶'},{ca:'牙',cn:'牙齿',py:'ngaa4',emoji:'🦷'},{ca:'头髮',cn:'头发',py:'tau4 faat3',emoji:'💇'},{ca:'面',cn:'脸',py:'min6',emoji:'😊'}]},
+{id:'emotions',name:'😊 情绪',items:[{ca:'开心',cn:'开心',py:'hoi1 sam1',emoji:'😊'},{ca:'嬲',cn:'生气',py:'nau1',emoji:'😠'},{ca:'惊',cn:'害怕',py:'geng1',emoji:'😨'},{ca:'喊',cn:'哭',py:'haam3',emoji:'😭'},{ca:'攰',cn:'累',py:'gui6',emoji:'😫'},{ca:'肚饿',cn:'肚子饿',py:'tou5 ngo6',emoji:'🤤'},{ca:'口渴',cn:'口渴',py:'hau2 hot3',emoji:'🥤'},{ca:'眼瞓',cn:'困',py:'ngaan5 fan3',emoji:'🥱'},{ca:'怕丑',cn:'害羞',py:'paa3 cau2',emoji:'😳'},{ca:'舒服',cn:'舒服',py:'syu1 fuk6',emoji:'😌'}]},
+{id:'weather',name:'🌤️ 天气',items:[{ca:'好天',cn:'晴天',py:'hou2 tin1',emoji:'☀️'},{ca:'落雨',cn:'下雨',py:'lok6 jyu5',emoji:'🌧️'},{ca:'落雪',cn:'下雪',py:'lok6 syut3',emoji:'❄️'},{ca:'打风',cn:'刮风',py:'daa2 fung1',emoji:'🌬️'},{ca:'多云',cn:'多云',py:'do1 wan4',emoji:'☁️'},{ca:'好热',cn:'很热',py:'hou2 jit6',emoji:'🥵'},{ca:'好冻',cn:'很冷',py:'hou2 dung3',emoji:'🥶'},{ca:'有雾',cn:'有雾',py:'jau5 mou6',emoji:'🌫️'},{ca:'彩虹',cn:'彩虹',py:'coi2 hung4',emoji:'🌈'},{ca:'闪电',cn:'闪电',py:'sim2 din6',emoji:'⚡'}]},
+{id:'school',name:'🎒 学校',items:[{ca:'学校',cn:'学校',py:'hok6 haau6',emoji:'🏫'},{ca:'老师',cn:'老师',py:'lou5 si1',emoji:'👨‍🏫'},{ca:'学生',cn:'学生',py:'hok6 saang1',emoji:'🧑‍🎓'},{ca:'同学',cn:'同学',py:'tung4 hok6',emoji:'🧑‍🤝‍🧑'},{ca:'书',cn:'书',py:'syu1',emoji:'📖'},{ca:'笔',cn:'笔',py:'bat1',emoji:'🖊️'},{ca:'簿',cn:'本子',py:'bou6',emoji:'📓'},{ca:'书包',cn:'书包',py:'syu1 baau1',emoji:'🎒'},{ca:'枱',cn:'桌子',py:'toi4',emoji:'🪑'},{ca:'凳',cn:'椅子',py:'dang3',emoji:'💺'}]},
+{id:'actions',name:'🏃 动作',items:[{ca:'行',cn:'走',py:'haang4',emoji:'🚶'},{ca:'跑',cn:'跑',py:'paau2',emoji:'🏃'},{ca:'跳',cn:'跳',py:'tiu3',emoji:'🦘'},{ca:'坐',cn:'坐',py:'co5',emoji:'🪑'},{ca:'企',cn:'站',py:'kei5',emoji:'🧍'},{ca:'瞓',cn:'躺/睡',py:'fan3',emoji:'😴'},{ca:'食',cn:'吃',py:'sik6',emoji:'🍽️'},{ca:'饮',cn:'喝',py:'jam2',emoji:'🥤'},{ca:'讲',cn:'说',py:'gong2',emoji:'🗣️'},{ca:'听',cn:'听',py:'teng1',emoji:'👂'},{ca:'睇',cn:'看',py:'tai2',emoji:'👀'},{ca:'笑',cn:'笑',py:'siu3',emoji:'😄'}]}
+]},
+hanzi:{categories:[
+{id:'level1',name:'⭐ 一级',items:[{hz:'人',py:'rén',strokes:2,meaning:'人类',ex:'大人 小人'},{hz:'口',py:'kǒu',strokes:3,meaning:'嘴巴',ex:'口水 入口'},{hz:'手',py:'shǒu',strokes:4,meaning:'手部',ex:'小手 左手'},{hz:'足',py:'zú',strokes:7,meaning:'脚',ex:'手足 足球'},{hz:'日',py:'rì',strokes:4,meaning:'太阳/天',ex:'日子 日月'},{hz:'月',py:'yuè',strokes:4,meaning:'月亮/月份',ex:'月亮 三月'},{hz:'水',py:'shuǐ',strokes:4,meaning:'水',ex:'水果 喝水'},{hz:'火',py:'huǒ',strokes:4,meaning:'火焰',ex:'火苗 火车'},{hz:'木',py:'mù',strokes:4,meaning:'树木',ex:'木头 树木'},{hz:'土',py:'tǔ',strokes:3,meaning:'土地',ex:'土地 泥土'},{hz:'山',py:'shān',strokes:3,meaning:'山峰',ex:'大山 山水'},{hz:'石',py:'shí',strokes:5,meaning:'石头',ex:'石头 石子'},{hz:'田',py:'tián',strokes:5,meaning:'田地',ex:'水田 田地'},{hz:'禾',py:'hé',strokes:5,meaning:'禾苗',ex:'禾苗 禾田'},{hz:'上',py:'shàng',strokes:3,meaning:'上面',ex:'上面 上学'},{hz:'下',py:'xià',strokes:3,meaning:'下面',ex:'下面 下雨'},{hz:'大',py:'dà',strokes:3,meaning:'大小的大',ex:'大人 大树'},{hz:'小',py:'xiǎo',strokes:3,meaning:'大小的小',ex:'小孩 小鸟'},{hz:'天',py:'tiān',strokes:4,meaning:'天空',ex:'天空 今天'},{hz:'地',py:'dì',strokes:6,meaning:'地面',ex:'大地 土地'},{hz:'你',py:'nǐ',strokes:7,meaning:'第二人称',ex:'你好 你们'},{hz:'我',py:'wǒ',strokes:7,meaning:'第一人称',ex:'我们 自我'},{hz:'他',py:'tā',strokes:5,meaning:'第三人称男',ex:'他们 其他'},{hz:'她',py:'tā',strokes:6,meaning:'第三人称女',ex:'她们'},{hz:'一',py:'yī',strokes:1,meaning:'数字1',ex:'一个 一天'},{hz:'二',py:'èr',strokes:2,meaning:'数字2',ex:'二个 二月'},{hz:'三',py:'sān',strokes:3,meaning:'数字3',ex:'三个 三月'},{hz:'四',py:'sì',strokes:5,meaning:'数字4',ex:'四个 四季'},{hz:'五',py:'wǔ',strokes:4,meaning:'数字5',ex:'五个 五月'},{hz:'六',py:'liù',strokes:4,meaning:'数字6',ex:'六个 六月'},{hz:'七',py:'qī',strokes:2,meaning:'数字7',ex:'七个 七月'},{hz:'八',py:'bā',strokes:2,meaning:'数字8',ex:'八个 八月'},{hz:'九',py:'jiǔ',strokes:2,meaning:'数字9',ex:'九个 九月'},{hz:'十',py:'shí',strokes:2,meaning:'数字10',ex:'十个 十月'},{hz:'爸',py:'bà',strokes:8,meaning:'父亲',ex:'爸爸 老爸'},{hz:'妈',py:'mā',strokes:6,meaning:'母亲',ex:'妈妈 老妈'},{hz:'哥',py:'gē',strokes:10,meaning:'兄长',ex:'哥哥 大哥'},{hz:'姐',py:'jiě',strokes:8,meaning:'姐姐',ex:'姐姐 大姐'},{hz:'弟',py:'dì',strokes:7,meaning:'弟弟',ex:'弟弟 兄弟'},{hz:'妹',py:'mèi',strokes:8,meaning:'妹妹',ex:'妹妹 姐妹'},{hz:'爷',py:'yé',strokes:6,meaning:'爷爷',ex:'爷爷 老爷'},{hz:'奶',py:'nǎi',strokes:5,meaning:'奶奶',ex:'奶奶 牛奶'},{hz:'中',py:'zhōng',strokes:4,meaning:'中间/中国',ex:'中国 中心'},{hz:'国',py:'guó',strokes:8,meaning:'国家',ex:'中国 国家'},{hz:'东',py:'dōng',strokes:5,meaning:'东方',ex:'东方 东西'},{hz:'西',py:'xī',strokes:6,meaning:'西方',ex:'西方 东西'},{hz:'南',py:'nán',strokes:9,meaning:'南方',ex:'南方 南北'},{hz:'北',py:'běi',strokes:5,meaning:'北方',ex:'北方 南北'},{hz:'左',py:'zuǒ',strokes:5,meaning:'左边',ex:'左手 左右'},{hz:'右',py:'yòu',strokes:5,meaning:'右边',ex:'右手 左右'}]},
+{id:'level2',name:'⭐⭐ 二级',items:[{hz:'书',py:'shū',strokes:4,meaning:'书本',ex:'读书 书本'},{hz:'本',py:'běn',strokes:5,meaning:'本子/根本',ex:'本子 本来'},{hz:'笔',py:'bǐ',strokes:10,meaning:'写字工具',ex:'铅笔 毛笔'},{hz:'纸',py:'zhǐ',strokes:7,meaning:'纸张',ex:'白纸 报纸'},{hz:'画',py:'huà',strokes:8,meaning:'绘画',ex:'画画 图画'},{hz:'看',py:'kàn',strokes:9,meaning:'看见',ex:'看书 看见'},{hz:'听',py:'tīng',strokes:7,meaning:'听见',ex:'听话 听见'},{hz:'说',py:'shuō',strokes:9,meaning:'说话',ex:'说话 听说'},{hz:'读',py:'dú',strokes:10,meaning:'阅读',ex:'读书 朗读'},{hz:'写',py:'xiě',strokes:5,meaning:'书写',ex:'写字 写作'},{hz:'走',py:'zǒu',strokes:7,meaning:'行走',ex:'走路 行走'},{hz:'跑',py:'pǎo',strokes:12,meaning:'跑步',ex:'跑步 奔跑'},{hz:'跳',py:'tiào',strokes:13,meaning:'跳跃',ex:'跳高 跳舞'},{hz:'站',py:'zhàn',strokes:10,meaning:'站立',ex:'站立 车站'},{hz:'坐',py:'zuò',strokes:7,meaning:'坐下',ex:'坐下 坐车'},{hz:'吃',py:'chī',strokes:6,meaning:'进食',ex:'吃饭 吃喝'},{hz:'喝',py:'hē',strokes:12,meaning:'饮用',ex:'喝水 喝茶'},{hz:'睡',py:'shuì',strokes:13,meaning:'睡觉',ex:'睡觉 睡眠'},{hz:'醒',py:'xǐng',strokes:16,meaning:'睡醒',ex:'醒来 清醒'},{hz:'开',py:'kāi',strokes:4,meaning:'打开',ex:'开门 开始'},{hz:'关',py:'guān',strokes:6,meaning:'关闭',ex:'关门 关心'},{hz:'门',py:'mén',strokes:3,meaning:'门户',ex:'开门 门口'},{hz:'窗',py:'chuāng',strokes:12,meaning:'窗户',ex:'窗户 门窗'},{hz:'房',py:'fáng',strokes:8,meaning:'房屋',ex:'房子 房间'},{hz:'屋',py:'wū',strokes:9,meaning:'屋子',ex:'房屋 屋子'},{hz:'车',py:'chē',strokes:4,meaning:'车辆',ex:'汽车 火车'},{hz:'马',py:'mǎ',strokes:3,meaning:'马匹',ex:'马车 马上'},{hz:'飞',py:'fēi',strokes:3,meaning:'飞翔',ex:'飞机 飞行'},{hz:'鸟',py:'niǎo',strokes:5,meaning:'鸟类',ex:'小鸟 鸟儿'},{hz:'鱼',py:'yú',strokes:8,meaning:'鱼类',ex:'金鱼 鱼儿'},{hz:'虫',py:'chóng',strokes:6,meaning:'昆虫',ex:'虫子 害虫'},{hz:'花',py:'huā',strokes:7,meaning:'花朵',ex:'花儿 开花'},{hz:'草',py:'cǎo',strokes:9,meaning:'青草',ex:'草地 小草'},{hz:'树',py:'shù',strokes:9,meaning:'树木',ex:'大树 树叶'},{hz:'叶',py:'yè',strokes:5,meaning:'叶子',ex:'树叶 叶子'},{hz:'雨',py:'yǔ',strokes:8,meaning:'雨水',ex:'下雨 雨天'},{hz:'雪',py:'xuě',strokes:11,meaning:'雪花',ex:'下雪 雪花'},{hz:'风',py:'fēng',strokes:4,meaning:'风',ex:'大风 风筝'},{hz:'云',py:'yún',strokes:4,meaning:'云彩',ex:'白云 云朵'},{hz:'星',py:'xīng',strokes:9,meaning:'星星',ex:'星星 明星'},{hz:'河',py:'hé',strokes:8,meaning:'河流',ex:'小河 河水'},{hz:'海',py:'hǎi',strokes:10,meaning:'大海',ex:'大海 海水'},{hz:'江',py:'jiāng',strokes:6,meaning:'江河',ex:'长江 江河'},{hz:'湖',py:'hú',strokes:12,meaning:'湖泊',ex:'湖水 湖面'},{hz:'春',py:'chūn',strokes:9,meaning:'春天',ex:'春天 春风'},{hz:'夏',py:'xià',strokes:10,meaning:'夏天',ex:'夏天 夏季'},{hz:'秋',py:'qiū',strokes:9,meaning:'秋天',ex:'秋天 秋风'},{hz:'冬',py:'dōng',strokes:5,meaning:'冬天',ex:'冬天 冬季'},{hz:'早',py:'zǎo',strokes:6,meaning:'早晨',ex:'早上 早晚'},{hz:'晚',py:'wǎn',strokes:11,meaning:'晚上',ex:'晚上 夜晚'},{hz:'年',py:'nián',strokes:6,meaning:'年份',ex:'新年 过年'}]},
+{id:'level3',name:'⭐⭐⭐ 三级',items:[{hz:'学',py:'xué',strokes:8,meaning:'学习',ex:'学校 学习'},{hz:'校',py:'xiào',strokes:10,meaning:'学校',ex:'校园 学校'},{hz:'老',py:'lǎo',strokes:6,meaning:'年老/老师',ex:'老师 老人'},{hz:'师',py:'shī',strokes:6,meaning:'老师',ex:'老师 师父'},{hz:'同',py:'tóng',strokes:6,meaning:'相同/同学',ex:'同学 相同'},{hz:'朋',py:'péng',strokes:8,meaning:'朋友',ex:'朋友 亲朋'},{hz:'友',py:'yǒu',strokes:4,meaning:'朋友',ex:'朋友 友好'},{hz:'爱',py:'ài',strokes:10,meaning:'喜爱',ex:'爱心 友爱'},{hz:'心',py:'xīn',strokes:4,meaning:'心脏/内心',ex:'心情 开心'},{hz:'快',py:'kuài',strokes:7,meaning:'快乐/快速',ex:'快乐 飞快'},{hz:'乐',py:'lè',strokes:5,meaning:'快乐',ex:'快乐 音乐'},{hz:'高',py:'gāo',strokes:10,meaning:'高大',ex:'高兴 高大'},{hz:'低',py:'dī',strokes:7,meaning:'低下',ex:'低头 高低'},{hz:'长',py:'cháng',strokes:4,meaning:'长短',ex:'长短 长江'},{hz:'短',py:'duǎn',strokes:12,meaning:'短小',ex:'短小 长短'},{hz:'多',py:'duō',strokes:6,meaning:'多少',ex:'多少 很多'},{hz:'少',py:'shǎo',strokes:4,meaning:'少量',ex:'多少 很少'},{hz:'好',py:'hǎo',strokes:6,meaning:'好坏',ex:'好人 好坏'},{hz:'坏',py:'huài',strokes:7,meaning:'坏人',ex:'坏人 好坏'},{hz:'新',py:'xīn',strokes:13,meaning:'新旧',ex:'新年 新旧'},{hz:'旧',py:'jiù',strokes:5,meaning:'旧物',ex:'新旧 旧书'},{hz:'红',py:'hóng',strokes:6,meaning:'红色',ex:'红色 红花'},{hz:'黄',py:'huáng',strokes:11,meaning:'黄色',ex:'黄色 黄瓜'},{hz:'蓝',py:'lán',strokes:13,meaning:'蓝色',ex:'蓝色 蓝天'},{hz:'绿',py:'lǜ',strokes:11,meaning:'绿色',ex:'绿色 绿叶'},{hz:'白',py:'bái',strokes:5,meaning:'白色',ex:'白色 白天'},{hz:'黑',py:'hēi',strokes:12,meaning:'黑色',ex:'黑色 黑夜'},{hz:'金',py:'jīn',strokes:8,meaning:'金色/金子',ex:'金色 金子'},{hz:'银',py:'yín',strokes:11,meaning:'银色/银子',ex:'银色 银行'},{hz:'方',py:'fāng',strokes:4,meaning:'方形',ex:'方形 方向'},{hz:'圆',py:'yuán',strokes:10,meaning:'圆形',ex:'圆形 团圆'},{hz:'前',py:'qián',strokes:9,meaning:'前面',ex:'前面 前后'},{hz:'后',py:'hòu',strokes:6,meaning:'后面',ex:'后面 前后'},{hz:'里',py:'lǐ',strokes:7,meaning:'里面',ex:'里面 家里'},{hz:'外',py:'wài',strokes:5,meaning:'外面',ex:'外面 外出'},{hz:'这',py:'zhè',strokes:7,meaning:'这个',ex:'这个 这里'},{hz:'那',py:'nà',strokes:6,meaning:'那个',ex:'那个 那里'},{hz:'哪',py:'nǎ',strokes:9,meaning:'哪里',ex:'哪里 哪个'},{hz:'什',py:'shén',strokes:4,meaning:'什么',ex:'什么'},{hz:'么',py:'me',strokes:3,meaning:'什么',ex:'什么 怎么'},{hz:'的',py:'de',strokes:8,meaning:'的',ex:'我的 好的'},{hz:'了',py:'le',strokes:2,meaning:'了',ex:'好了 来了'},{hz:'在',py:'zài',strokes:6,meaning:'存在',ex:'在家 现在'},{hz:'有',py:'yǒu',strokes:6,meaning:'拥有',ex:'有人 没有'},{hz:'个',py:'gè',strokes:3,meaning:'量词',ex:'一个 这个'},{hz:'和',py:'hé',strokes:8,meaning:'和平',ex:'和平 和你'},{hz:'是',py:'shì',strokes:9,meaning:'是非',ex:'是的 不是'},{hz:'不',py:'bù',strokes:4,meaning:'否定',ex:'不是 不好'}]},
+{id:'level4',name:'⭐⭐⭐⭐ 四级',items:[{hz:'鸡',py:'jī',strokes:7,meaning:'公鸡',ex:'公鸡 鸡蛋'},{hz:'鸭',py:'yā',strokes:10,meaning:'鸭子',ex:'鸭子 鸭蛋'},{hz:'牛',py:'niú',strokes:4,meaning:'黄牛',ex:'牛奶 牛肉'},{hz:'羊',py:'yáng',strokes:6,meaning:'绵羊',ex:'山羊 羊毛'},{hz:'猪',py:'zhū',strokes:11,meaning:'小猪',ex:'猪肉 小猪'},{hz:'狗',py:'gǒu',strokes:8,meaning:'小狗',ex:'小狗 狗肉'},{hz:'猫',py:'māo',strokes:11,meaning:'小猫',ex:'小猫 花猫'},{hz:'兔',py:'tù',strokes:8,meaning:'兔子',ex:'兔子 白兔'},{hz:'熊',py:'xióng',strokes:14,meaning:'熊猫',ex:'熊猫 黑熊'},{hz:'虎',py:'hǔ',strokes:8,meaning:'老虎',ex:'老虎 虎年'},{hz:'狮',py:'shī',strokes:9,meaning:'狮子',ex:'狮子'},{hz:'象',py:'xiàng',strokes:11,meaning:'大象',ex:'大象 象牙'},{hz:'鹿',py:'lù',strokes:11,meaning:'小鹿',ex:'小鹿 鹿角'},{hz:'猴',py:'hóu',strokes:12,meaning:'猴子',ex:'猴子 猴王'},{hz:'蝶',py:'dié',strokes:15,meaning:'蝴蝶',ex:'蝴蝶 彩蝶'},{hz:'蜂',py:'fēng',strokes:13,meaning:'蜜蜂',ex:'蜜蜂 蜂蜜'},{hz:'蚁',py:'yǐ',strokes:9,meaning:'蚂蚁',ex:'蚂蚁'},{hz:'梅',py:'méi',strokes:11,meaning:'梅花',ex:'梅花 腊梅'},{hz:'兰',py:'lán',strokes:5,meaning:'兰花',ex:'兰花 兰草'},{hz:'竹',py:'zhú',strokes:6,meaning:'竹子',ex:'竹子 竹林'},{hz:'菊',py:'jú',strokes:11,meaning:'菊花',ex:'菊花'},{hz:'松',py:'sōng',strokes:8,meaning:'松树',ex:'松树 放松'},{hz:'柏',py:'bǎi',strokes:9,meaning:'柏树',ex:'柏树'},{hz:'柳',py:'liǔ',strokes:9,meaning:'柳树',ex:'柳树 柳条'},{hz:'桃',py:'táo',strokes:10,meaning:'桃花',ex:'桃花 桃子'},{hz:'杏',py:'xìng',strokes:7,meaning:'杏花',ex:'杏花 杏子'},{hz:'梨',py:'lí',strokes:11,meaning:'梨花',ex:'梨花 梨子'},{hz:'枣',py:'zǎo',strokes:8,meaning:'红枣',ex:'红枣 枣子'},{hz:'瓜',py:'guā',strokes:5,meaning:'瓜果',ex:'西瓜 瓜果'},{hz:'果',py:'guǒ',strokes:8,meaning:'水果',ex:'水果 果子'},{hz:'菜',py:'cài',strokes:11,meaning:'蔬菜',ex:'白菜 买菜'},{hz:'豆',py:'dòu',strokes:7,meaning:'豆子',ex:'大豆 豆子'},{hz:'米',py:'mǐ',strokes:6,meaning:'大米',ex:'大米 米饭'},{hz:'面',py:'miàn',strokes:9,meaning:'面条',ex:'面条 面粉'},{hz:'饭',py:'fàn',strokes:7,meaning:'米饭',ex:'吃饭 米饭'},{hz:'茶',py:'chá',strokes:9,meaning:'茶叶',ex:'喝茶 茶叶'},{hz:'酒',py:'jiǔ',strokes:10,meaning:'酒水',ex:'喝酒 白酒'},{hz:'糖',py:'táng',strokes:16,meaning:'糖果',ex:'糖果 白糖'},{hz:'盐',py:'yán',strokes:10,meaning:'食盐',ex:'食盐 盐巴'},{hz:'油',py:'yóu',strokes:8,meaning:'油',ex:'汽油 石油'},{hz:'肉',py:'ròu',strokes:6,meaning:'肉类',ex:'猪肉 牛肉'},{hz:'蛋',py:'dàn',strokes:11,meaning:'鸡蛋',ex:'鸡蛋 蛋糕'},{hz:'奶',py:'nǎi',strokes:5,meaning:'牛奶',ex:'牛奶 奶奶'},{hz:'汤',py:'tāng',strokes:6,meaning:'汤水',ex:'喝汤 鸡汤'},{hz:'糕',py:'gāo',strokes:16,meaning:'糕点',ex:'蛋糕 糕点'},{hz:'饼',py:'bǐng',strokes:9,meaning:'饼干',ex:'饼干 烧饼'},{hz:'饺',py:'jiǎo',strokes:9,meaning:'饺子',ex:'饺子 水饺'}]}
+]},
+poems:[
+{title:'静夜思',author:'李白',lines:[{t:'床前明月光',p:'chuáng qián míng yuè guāng'},{t:'疑是地上霜',p:'yí shì dì shàng shuāng'},{t:'举头望明月',p:'jǔ tóu wàng míng yuè'},{t:'低头思故乡',p:'dī tóu sī gù xiāng'}],trans:'明亮的月光洒在床前，好像地上泛起了一层霜。抬头看天上的明月，不由得低头思念起故乡。'},
+{title:'春晓',author:'孟浩然',lines:[{t:'春眠不觉晓',p:'chūn mián bù jué xiǎo'},{t:'处处闻啼鸟',p:'chù chù wén tí niǎo'},{t:'夜来风雨声',p:'yè lái fēng yǔ shēng'},{t:'花落知多少',p:'huā luò zhī duō shǎo'}],trans:'春天睡觉不知不觉天就亮了，到处都能听到鸟儿的叫声。回想起昨夜的风雨声，不知道有多少花儿被打落了。'},
+{title:'咏鹅',author:'骆宾王',lines:[{t:'鹅鹅鹅',p:'é é é'},{t:'曲项向天歌',p:'qū xiàng xiàng tiān gē'},{t:'白毛浮绿水',p:'bái máo fú lǜ shuǐ'},{t:'红掌拨清波',p:'hóng zhǎng bō qīng bō'}],trans:'鹅呀鹅，弯曲着脖子向着天空歌唱。洁白的羽毛漂浮在碧绿的水面上，红色的脚掌拨动着清澈的水波。'},
+{title:'悯农',author:'李绅',lines:[{t:'锄禾日当午',p:'chú hé rì dāng wǔ'},{t:'汗滴禾下土',p:'hàn dī hé xià tǔ'},{t:'谁知盘中餐',p:'shuí zhī pán zhōng cān'},{t:'粒粒皆辛苦',p:'lì lì jiē xīn kǔ'}],trans:'农民在正午的烈日下锄禾，汗水滴落在禾苗下的泥土里。有谁知道盘中的食物，每一粒都是辛苦劳动得来的。'},
+{title:'登鹳雀楼',author:'王之涣',lines:[{t:'白日依山尽',p:'bái rì yī shān jìn'},{t:'黄河入海流',p:'huáng hé rù hǎi liú'},{t:'欲穷千里目',p:'yù qióng qiān lǐ mù'},{t:'更上一层楼',p:'gèng shàng yī céng lóu'}],trans:'夕阳依傍着西山慢慢落下，滔滔黄河朝着东海奔流。想要看到更远的地方，就要再登上一层楼。'},
+{title:'江雪',author:'柳宗元',lines:[{t:'千山鸟飞绝',p:'qiān shān niǎo fēi jué'},{t:'万径人踪灭',p:'wàn jìng rén zōng miè'},{t:'孤舟蓑笠翁',p:'gū zhōu suō lì wēng'},{t:'独钓寒江雪',p:'dú diào hán jiāng xuě'}],trans:'所有的山上鸟儿都飞走了，所有的路上人的踪迹都消失了。只有一位披着蓑衣戴着斗笠的老翁，独自在寒冷的江上钓鱼。'},
+{title:'寻隐者不遇',author:'贾岛',lines:[{t:'松下问童子',p:'sōng xià wèn tóng zǐ'},{t:'言师采药去',p:'yán shī cǎi yào qù'},{t:'只在此山中',p:'zhǐ zài cǐ shān zhōng'},{t:'云深不知处',p:'yún shēn bù zhī chù'}],trans:'在松树下问小童子，他说师父采药去了。只知道在这座山中，可是云雾太深不知道具体在哪里。'},
+{title:'相思',author:'王维',lines:[{t:'红豆生南国',p:'hóng dòu shēng nán guó'},{t:'春来发几枝',p:'chūn lái fā jǐ zhī'},{t:'愿君多采撷',p:'yuàn jūn duō cǎi xié'},{t:'此物最相思',p:'cǐ wù zuì xiāng sī'}],trans:'红豆生长在南方，春天来了又发出了多少新枝。希望你多采摘一些，因为这东西最能表达相思之情。'},
+{title:'草',author:'白居易',lines:[{t:'离离原上草',p:'lí lí yuán shàng cǎo'},{t:'一岁一枯荣',p:'yī suì yī kū róng'},{t:'野火烧不尽',p:'yě huǒ shāo bù jìn'},{t:'春风吹又生',p:'chūn fēng chuī yòu shēng'}],trans:'原野上的青草长得很茂盛，每年秋冬枯萎春天又繁荣。野火也烧不尽它，春风一吹它又生长出来了。'},
+{title:'绝句',author:'杜甫',lines:[{t:'两个黄鹂鸣翠柳',p:'liǎng gè huáng lí míng cuì liǔ'},{t:'一行白鹭上青天',p:'yī háng bái lù shàng qīng tiān'},{t:'窗含西岭千秋雪',p:'chuāng hán xī lǐng qiān qiū xuě'},{t:'门泊东吴万里船',p:'mén bó dōng wú wàn lǐ chuán'}],trans:'两只黄鹂在翠绿的柳树上鸣叫，一行白鹭飞上蓝天。窗口含着西岭千年不化的积雪，门口停泊着来自东吴的万里航船。'},
+{title:'鹿柴',author:'王维',lines:[{t:'空山不见人',p:'kōng shān bù jiàn rén'},{t:'但闻人语响',p:'dàn wén rén yǔ xiǎng'},{t:'返景入深林',p:'fǎn jǐng rù shēn lín'},{t:'复照青苔上',p:'fù zhào qīng tái shàng'}],trans:'空山中看不到人，只听到人的说话声。夕阳的余晖射入深林，又照在幽暗处的青苔上。'},
+{title:'风',author:'李峤',lines:[{t:'解落三秋叶',p:'jiě luò sān qiū yè'},{t:'能开二月花',p:'néng kāi èr yuè huā'},{t:'过江千尺浪',p:'guò jiāng qiān chǐ làng'},{t:'入竹万竿斜',p:'rù zhú wàn gān xié'}],trans:'能吹落秋天的树叶，能催开春天的鲜花。刮过江面能掀起千尺巨浪，吹进竹林能使万竿倾斜。'},
+{title:'夜宿山寺',author:'李白',lines:[{t:'危楼高百尺',p:'wēi lóu gāo bǎi chǐ'},{t:'手可摘星辰',p:'shǒu kě zhāi xīng chén'},{t:'不敢高声语',p:'bù gǎn gāo shēng yǔ'},{t:'恐惊天上人',p:'kǒng jīng tiān shàng rén'}],trans:'山上寺院的高楼真高啊，好像有一百尺的样子，人在楼上好像一伸手就可以摘下天上的星星。站在这里不敢大声说话，唯恐惊动了天上的仙人。'},
+{title:'池上',author:'白居易',lines:[{t:'小娃撑小艇',p:'xiǎo wá chēng xiǎo tǐng'},{t:'偷采白莲回',p:'tōu cǎi bái lián huí'},{t:'不解藏踪迹',p:'bù jiě cáng zōng jì'},{t:'浮萍一道开',p:'fú píng yī dào kāi'}],trans:'一个小孩撑着小船，偷偷地采了白莲回来。他不懂得隐藏踪迹，水面的浮萍上留下了一条船儿划过的痕迹。'},
+{title:'所见',author:'袁枚',lines:[{t:'牧童骑黄牛',p:'mù tóng qí huáng niú'},{t:'歌声振林樾',p:'gē shēng zhèn lín yuè'},{t:'意欲捕鸣蝉',p:'yì yù bǔ míng chán'},{t:'忽然闭口立',p:'hū rán bì kǒu lì'}],trans:'牧童骑在黄牛背上，嘹亮的歌声在林中回荡。忽然想要捕捉树上鸣叫的知了，就马上停止唱歌，一声不响地站立在树旁。'},
+{title:'山村咏怀',author:'邵雍',lines:[{t:'一去二三里',p:'yī qù èr sān lǐ'},{t:'烟村四五家',p:'yān cūn sì wǔ jiā'},{t:'亭台六七座',p:'tíng tái liù qī zuò'},{t:'八九十枝花',p:'bā jiǔ shí zhī huā'}],trans:'一眼看去有二三里远，轻雾笼罩着四五户人家。路边有六七座亭台，还有八九十枝鲜花盛开。'},
+{title:'画',author:'王维',lines:[{t:'远看山有色',p:'yuǎn kàn shān yǒu sè'},{t:'近听水无声',p:'jìn tīng shuǐ wú shēng'},{t:'春去花还在',p:'chūn qù huā hái zài'},{t:'人来鸟不惊',p:'rén lái niǎo bù jīng'}],trans:'远看高山色彩明亮，走近一听水却没有声音。春天过去了花儿还在盛开，人走近鸟儿也不惊慌飞走。'},
+{title:'古朗月行',author:'李白',lines:[{t:'小时不识月',p:'xiǎo shí bù shí yuè'},{t:'呼作白玉盘',p:'hū zuò bái yù pán'},{t:'又疑瑶台镜',p:'yòu yí yáo tái jìng'},{t:'飞在青云端',p:'fēi zài qīng yún duān'}],trans:'小时候不认识月亮，把它叫做白玉盘。又怀疑是瑶台上的仙镜，飞在青云之上。'},
+{title:'敕勒歌',author:'北朝民歌',lines:[{t:'敕勒川',p:'chì lè chuān'},{t:'阴山下',p:'yīn shān xià'},{t:'天似穹庐',p:'tiān sì qióng lú'},{t:'笼盖四野',p:'lǒng gài sì yě'},{t:'天苍苍',p:'tiān cāng cāng'},{t:'野茫茫',p:'yě máng máng'},{t:'风吹草低见牛羊',p:'fēng chuī cǎo dī xiàn niú yáng'}],trans:'敕勒川在阴山脚下，天空像圆顶帐篷一样，覆盖着辽阔的原野。天空湛蓝，草原无边，风吹过草丛低伏，露出了牛羊。'},
+{title:'游子吟',author:'孟郊',lines:[{t:'慈母手中线',p:'cí mǔ shǒu zhōng xiàn'},{t:'游子身上衣',p:'yóu zǐ shēn shàng yī'},{t:'临行密密缝',p:'lín xíng mì mì féng'},{t:'意恐迟迟归',p:'yì kǒng chí chí guī'},{t:'谁言寸草心',p:'shuí yán cùn cǎo xīn'},{t:'报得三春晖',p:'bào dé sān chūn huī'}],trans:'慈祥的母亲手里拿着针线，为远行的儿子缝制衣服。临行前密密地缝，担心儿子迟迟不回来。谁说小草能报答春天阳光般的母爱呢？'},
+{title:'清明',author:'杜牧',lines:[{t:'清明时节雨纷纷',p:'qīng míng shí jié yǔ fēn fēn'},{t:'路上行人欲断魂',p:'lù shàng xíng rén yù duàn hún'},{t:'借问酒家何处有',p:'jiè wèn jiǔ jiā hé chù yǒu'},{t:'牧童遥指杏花村',p:'mù tóng yáo zhǐ xìng huā cūn'}],trans:'清明时节细雨纷纷，路上的行人心情悲伤。请问哪里有酒家？牧童远远地指向杏花村。'},
+{title:'元日',author:'王安石',lines:[{t:'爆竹声中一岁除',p:'bào zhú shēng zhōng yī suì chú'},{t:'春风送暖入屠苏',p:'chūn fēng sòng nuǎn rù tú sū'},{t:'千门万户曈曈日',p:'qiān mén wàn hù tóng tóng rì'},{t:'总把新桃换旧符',p:'zǒng bǎ xīn táo huàn jiù fú'}],trans:'在爆竹声中旧的一年过去了，春风把温暖送进了屠苏酒。千家万户都沐浴在初升的阳光中，总是用新桃符换下旧桃符。'},
+{title:'望庐山瀑布',author:'李白',lines:[{t:'日照香炉生紫烟',p:'rì zhào xiāng lú shēng zǐ yān'},{t:'遥看瀑布挂前川',p:'yáo kàn pù bù guà qián chuān'},{t:'飞流直下三千尺',p:'fēi liú zhí xià sān qiān chǐ'},{t:'疑是银河落九天',p:'yí shì yín hé luò jiǔ tiān'}],trans:'太阳照在香炉峰上生出紫色烟雾，远远看去瀑布像挂在山前的河流。水流飞泻直下三千尺，让人怀疑是银河从天上落了下来。'},
+{title:'早发白帝城',author:'李白',lines:[{t:'朝辞白帝彩云间',p:'zhāo cí bái dì cǎi yún jiān'},{t:'千里江陵一日还',p:'qiān lǐ jiāng líng yī rì huán'},{t:'两岸猿声啼不住',p:'liǎng àn yuán shēng tí bù zhù'},{t:'轻舟已过万重山',p:'qīng zhōu yǐ guò wàn chóng shān'}],trans:'早晨告别白帝城，彩云环绕。千里之外的江陵一天就能到达。两岸猿猴的啼叫声不停，轻快的小船已经驶过了万重山。'},
+{title:'黄鹤楼送孟浩然之广陵',author:'李白',lines:[{t:'故人西辞黄鹤楼',p:'gù rén xī cí huáng hè lóu'},{t:'烟花三月下扬州',p:'yān huā sān yuè xià yáng zhōu'},{t:'孤帆远影碧空尽',p:'gū fān yuǎn yǐng bì kōng jìn'},{t:'唯见长江天际流',p:'wéi jiàn cháng jiāng tiān jì liú'}],trans:'老朋友在西边的黄鹤楼与我告别，在繁花似锦的三月去扬州。孤帆远去，影子消失在碧蓝的天空尽头，只看见长江向天边流去。'}
+]};
+
+// ===================== 进度状态 =====================
+let voiceMode='unknown';
+let voiceEnabled=true;
+let voiceAvailable=false;
+let progress={
+en:{cat:0,idx:0,learned:[]},
+ca:{cat:0,idx:0,learned:[]},
+hz:{cat:0,idx:0,learned:[]},
+po:{idx:0,learned:[]},
+ma:{level:10,correct:0,wrong:0,streak:0,current:null,totalAnswered:0},
+stars:{en:0,ca:0,po:0,hz:0,ma:0},
+history:{},
+firstUseDate:null,
+totalStudyCount:0
+};
+
+const STORAGE_KEY='babyLearnProgress_v1';
+
+function loadProgress(){
+try{
+const saved=localStorage.getItem(STORAGE_KEY);
+if(saved){
+const s=JSON.parse(saved);
+if(s.en) progress.en=s.en;
+if(s.ca) progress.ca=s.ca;
+if(s.hz) progress.hz=s.hz;
+if(s.po) progress.po=s.po;
+if(s.ma) progress.ma=s.ma;
+if(s.stars) progress.stars=s.stars;
+if(s.history) progress.history=s.history;
+if(s.firstUseDate) progress.firstUseDate=s.firstUseDate;
+if(s.totalStudyCount) progress.totalStudyCount=s.totalStudyCount;
+}
+if(!progress.firstUseDate){
+progress.firstUseDate=new Date().toLocaleDateString('zh-CN');
+saveProgress();
+}
+}catch(e){}
+updateStats();
+renderCalendar();
+updateProgressTags();
+}
+function saveProgress(){
+try{localStorage.setItem(STORAGE_KEY,JSON.stringify(progress));}catch(e){}
+updateStats();
+renderCalendar();
+updateProgressTags();
+}
+function resetProgress(){
+progress={
+en:{cat:0,idx:0,learned:[]},
+ca:{cat:0,idx:0,learned:[]},
+hz:{cat:0,idx:0,learned:[]},
+po:{idx:0,learned:[]},
+ma:{level:10,correct:0,wrong:0,streak:0,current:null,totalAnswered:0},
+stars:{en:0,ca:0,po:0,hz:0,ma:0},
+history:{},
+firstUseDate:new Date().toLocaleDateString('zh-CN'),
+totalStudyCount:0
+};
+saveProgress();
+showToast('✅ 所有进度已重置');
+updateSettingsPage();
+}
+function exportData(){
+const dataStr=JSON.stringify(progress,null,2);
+const blob=new Blob([dataStr],{type:'application/json'});
+const url=URL.createObjectURL(blob);
+const a=document.createElement('a');
+a.href=url;
+a.download='宝宝学习乐园_备份_'+new Date().toLocaleDateString('zh-CN')+'.json';
+a.click();
+URL.revokeObjectURL(url);
+showToast('💾 数据已导出');
+}
+function importData(){
+document.getElementById('importFile').click();
+}
+function handleImport(e){
+const file=e.target.files[0];
+if(!file) return;
+const reader=new FileReader();
+reader.onload=function(ev){
+try{
+const data=JSON.parse(ev.target.result);
+if(data.en&&data.ca&&data.hz){
+progress=data;
+saveProgress();
+showToast('📥 数据导入成功');
+updateSettingsPage();
+}else{
+showToast('❌ 文件格式不正确');
+}
+}catch(err){
+showToast('❌ 导入失败：'+err.message);
+}
+};
+reader.readAsText(file);
+e.target.value='';
+}
+
+function markLearned(type,key){
+const list=progress[type].learned;
+if(!list.includes(key)){
+list.push(key);
+if(list.length%5===0) addStar(type,1);
+saveProgress();
+}
+}
+function getProgressPercent(type){
+if(type==='en'){
+const total=DATA.english.categories.reduce((sum,cat)=>sum+cat.items.length,0);
+return Math.round((progress.en.learned.length/total)*100);
+}
+if(type==='ca'){
+const total=DATA.cantonese.categories.reduce((sum,cat)=>sum+cat.items.length,0);
+return Math.round((progress.ca.learned.length/total)*100);
+}
+if(type==='hz'){
+const total=DATA.hanzi.categories.reduce((sum,cat)=>sum+cat.items.length,0);
+return Math.round((progress.hz.learned.length/total)*100);
+}
+if(type==='po'){
+return Math.round((progress.po.learned.length/DATA.poems.length)*100);
+}
+return 0;
+}
+function updateProgressTags(){
+const enPct=getProgressPercent('en');
+const caPct=getProgressPercent('ca');
+const poPct=getProgressPercent('po');
+const hzPct=getProgressPercent('hz');
+document.getElementById('enProgressTag').textContent=enPct+'%';
+document.getElementById('caProgressTag').textContent=caPct+'%';
+document.getElementById('poProgressTag').textContent=poPct+'%';
+document.getElementById('hzProgressTag').textContent=hzPct+'%';
+document.getElementById('maProgressTag').textContent=progress.ma.totalAnswered+'题';
+}
+
+function updateStats(){
+const total=Object.values(progress.stars).reduce((a,b)=>a+b,0);
+document.getElementById('totalStars').textContent=total;
+document.getElementById('enStars').textContent=progress.stars.en;
+document.getElementById('caStars').textContent=progress.stars.ca;
+document.getElementById('poStars').textContent=progress.stars.po;
+document.getElementById('hzStars').textContent=progress.stars.hz;
+document.getElementById('maStars').textContent=progress.stars.ma;
+const today=new Date().toDateString();
+document.getElementById('todayCount').textContent=progress.history[today]||0;
+document.getElementById('totalDays').textContent=Object.keys(progress.history).length;
+}
+function addTodayCount(){
+const today=new Date().toDateString();
+progress.history[today]=(progress.history[today]||0)+1;
+progress.totalStudyCount++;
+saveProgress();
+}
+function renderCalendar(){
+const strip=document.getElementById('calendarStrip');
+strip.innerHTML='';
+const today=new Date();
+for(let i=6;i>=0;i--){
+const d=new Date(today);d.setDate(d.getDate()-i);
+const ds=d.toDateString();
+const done=progress.history[ds]>0;
+const isToday=i===0;
+const dayNames=['日','一','二','三','四','五','六'];
+const pill=document.createElement('div');
+pill.className='day-pill '+(done?'done':'')+(isToday?' today':'');
+pill.innerHTML=`<div class="day-name">${dayNames[d.getDay()]}</div><div class="day-num">${d.getDate()}</div><div class="day-check">${done?'✓':''}</div>`;
+strip.appendChild(pill);
+}
+}
+
+// ===================== 语音系统 =====================
+let audioCtx=null;
+function getAudioCtx(){
+if(!audioCtx) audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+if(audioCtx.state==='suspended') audioCtx.resume();
+return audioCtx;
+}
+function playTone(freq,dur,type){
+try{
+const ctx=getAudioCtx();
+const osc=ctx.createOscillator();
+const gain=ctx.createGain();
+osc.connect(gain);gain.connect(ctx.destination);
+osc.type=type||'sine';
+osc.frequency.value=freq;
+gain.gain.setValueAtTime(0.25,ctx.currentTime);
+gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+dur);
+osc.start();osc.stop(ctx.currentTime+dur);
+}catch(e){}
+}
+function playMelody(type){
+if(type==='en'){
+playTone(523,0.15,'sine');setTimeout(()=>playTone(659,0.15,'sine'),160);setTimeout(()=>playTone(784,0.2,'sine'),320);
+}else if(type==='ca'){
+playTone(440,0.15,'triangle');setTimeout(()=>playTone(554,0.15,'triangle'),160);setTimeout(()=>playTone(440,0.2,'triangle'),320);
+}else if(type==='hz'||type==='po'){
+playTone(392,0.2,'sine');setTimeout(()=>playTone(523,0.2,'sine'),220);setTimeout(()=>playTone(659,0.25,'sine'),440);
+}else{
+playTone(600,0.2,'sine');
+}
+}
+
+function testVoice(){
+const status=document.getElementById('voiceStatus');
+status.className='voice-status show';
+status.textContent='🔄 正在检测语音...';
+if(!window.speechSynthesis){
+status.className='voice-status show warn';
+status.innerHTML='❌ 浏览器不支持语音合成';
+showBrowserTip();
+return;
+}
+const u=new SpeechSynthesisUtterance('你好');
+u.lang='zh-CN';u.rate=1;u.volume=0.5;
+let started=false;
+u.onstart=function(){started=true;status.className='voice-status show ok';status.innerHTML='✅ 语音正常！可以听到声音';voiceAvailable=true;};
+u.onend=function(){if(!started){status.className='voice-status show warn';status.innerHTML='⚠️ 语音API存在但无法播放';showBrowserTip();}};
+u.onerror=function(){status.className='voice-status show warn';status.innerHTML='❌ 语音播放失败';showBrowserTip();};
+window.speechSynthesis.cancel();
+window.speechSynthesis.speak(u);
+setTimeout(function(){if(!started){status.className='voice-status show warn';status.innerHTML='⚠️ 语音无响应，可能不支持';showBrowserTip();}},3000);
+}
+function showBrowserTip(){
+const tip=document.getElementById('browserTip');
+document.getElementById('browserName').textContent=detectBrowser();
+tip.classList.add('show');
+}
+function detectBrowser(){
+const ua=navigator.userAgent;
+if(ua.includes('MicroMessenger')) return '微信内置浏览器';
+if(ua.includes('Quark')) return '夸克浏览器';
+if(ua.includes('UCBrowser')||ua.includes('UCWEB')) return 'UC浏览器';
+if(ua.includes('QQ')) return 'QQ浏览器';
+if(ua.includes('HuaweiBrowser')) return '华为浏览器';
+if(ua.includes('MiuiBrowser')) return '小米浏览器';
+if(ua.includes('VivoBrowser')) return 'vivo浏览器';
+if(ua.includes('OppoBrowser')) return 'OPPO浏览器';
+if(ua.includes('HeyTapBrowser')) return 'ColorOS浏览器';
+if(ua.includes('Chrome')&&!ua.includes('Edg')) return 'Chrome';
+if(ua.includes('Edg')) return 'Edge';
+if(ua.includes('Safari')&&!ua.includes('Chrome')) return 'Safari';
+if(ua.includes('Firefox')) return 'Firefox';
+return '未知浏览器';
+}
+function isProblemBrowser(){
+return ['微信内置浏览器','夸克浏览器','UC浏览器','QQ浏览器','华为浏览器','小米浏览器','vivo浏览器','OPPO浏览器','ColorOS浏览器'].includes(detectBrowser());
+}
+
+function initApp(){
+if(!window.speechSynthesis){voiceMode='sound';showBrowserTip();setTimeout(()=>goTo('home'),500);updateModeTag();return;}
+const u=new SpeechSynthesisUtterance('开始');u.lang='zh-CN';u.volume=0.1;
+let started=false;u.onstart=function(){started=true;};
+window.speechSynthesis.cancel();window.speechSynthesis.speak(u);
+setTimeout(function(){
+if(started){voiceMode='voice';voiceAvailable=true;}else{voiceMode='sound';if(isProblemBrowser())showBrowserTip();}
+updateModeTag();goTo('home');
+},1500);
+}
+function updateModeTag(){
+const tag=document.getElementById('modeTag');
+if(voiceMode==='voice'){tag.className='mode-tag voice';tag.textContent='🔊 语音模式';}
+else if(voiceMode==='sound'){tag.className='mode-tag sound';tag.textContent='🔔 音效模式';}
+else{tag.className='mode-tag mute';tag.textContent='🔇 静音模式';}
+}
+function toggleVoice(type){
+voiceEnabled=!voiceEnabled;
+const icons={'en':'enVoiceToggle','ca':'caVoiceToggle','po':'poVoiceToggle','hz':'hzVoiceToggle'};
+const el=document.getElementById(icons[type]);
+if(el) el.textContent=voiceEnabled?'🔊':'🔇';
+showToast(voiceEnabled?'语音/音效已开启':'语音/音效已关闭');
+}
+let hasCantoneseVoice = null; // null=未检测, true=有, false=无
+
+function detectCantoneseVoice(){
+  if(!window.speechSynthesis) return false;
+  const voices = window.speechSynthesis.getVoices();
+  const caVoice = voices.find(v => 
+    v.lang.includes('zh-HK') || v.lang.includes('zh-Hant-HK') || 
+    v.lang.includes('yue') || v.lang.includes('YUE') ||
+    v.name.includes('Cantonese') || v.name.includes('粤语') || v.name.includes('香港')
+  );
+  return !!caVoice;
+}
+
+function speak(text,lang,rate,pitch){
+rate=rate||0.85;pitch=pitch||1.05;
+if(!voiceEnabled) return;
+visualFeedback();
+if(navigator.vibrate) navigator.vibrate(40);
+
+// 粤语语音检测
+const isCantonese = lang.includes('HK') || lang.includes('YUE') || lang.includes('yue');
+if(isCantonese && voiceMode==='voice' && voiceAvailable){
+  if(hasCantoneseVoice === null) hasCantoneseVoice = detectCantoneseVoice();
+  if(!hasCantoneseVoice){
+    // 没有粤语语音包，用普通话朗读但提示用户
+    showToast('⚠️ 设备无粤语语音包，已用普通话朗读');
+    // 尝试用普通话读粤拼（如果text包含粤拼）
+  }
+}
+
+if(voiceMode==='voice'&&voiceAvailable&&window.speechSynthesis){
+try{
+window.speechSynthesis.cancel();
+const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=rate;u.pitch=pitch;
+const voices=window.speechSynthesis.getVoices();
+if(voices.length>0){
+let pref;
+if(lang.startsWith('en')) pref=v=>v.lang.includes('en')&&v.lang.includes('US');
+else if(isCantonese){
+  // 优先找粤语语音
+  pref=v=>v.lang.includes('zh-HK')||v.lang.includes('zh-Hant-HK')||v.lang.includes('yue')||v.lang.includes('YUE')||v.name.includes('Cantonese')||v.name.includes('粤语')||v.name.includes('香港');
+  const caV=voices.find(pref);
+  if(caV){u.voice=caV;u.lang='zh-HK';}
+  else{
+    // fallback 到普通话
+    pref=v=>v.lang.includes('zh')&&v.lang.includes('CN');
+    const cnV=voices.find(pref)||voices.find(v=>v.lang.includes('zh'))||voices[0];
+    if(cnV) u.voice=cnV;
+  }
+}
+else pref=v=>v.lang.includes('zh')&&v.lang.includes('CN');
+if(!isCantonese){
+  const v=voices.find(pref)||voices.find(v=>v.lang.includes(lang.split('-')[0]))||voices[0];
+  if(v) u.voice=v;
+}
+}
+window.speechSynthesis.speak(u);
+return;
+}catch(e){}
+}
+const type=lang.startsWith('en')?'en':isCantonese?'ca':'hz';
+playMelody(type);
+}
+function speakCurrent(type,isRepeat){
+let text,lang,key;
+if(type==='en'){
+const items=DATA.english.categories[progress.en.cat].items;
+const item=items[progress.en.idx];
+text=isRepeat?item.en:item.en+' '+item.cn;
+lang='en-US';key=progress.en.cat+'_'+progress.en.idx;
+markLearned('en',key);
+}else if(type==='ca'){
+const items=DATA.cantonese.categories[progress.ca.cat].items;
+const item=items[progress.ca.idx];
+// 如果没有粤语语音包，用普通话朗读粤拼作为降级
+if(hasCantoneseVoice === null) hasCantoneseVoice = detectCantoneseVoice();
+if(!hasCantoneseVoice && voiceMode==='voice'){
+  text=item.ca+'，粤拼是'+item.py+'，意思是'+item.cn;
+  lang='zh-CN';
+}else{
+  text=item.ca+(isRepeat?'':'，'+item.cn);
+  lang='zh-HK';
+}
+key=progress.ca.cat+'_'+progress.ca.idx;
+markLearned('ca',key);
+}else if(type==='hz'){
+const items=DATA.hanzi.categories[progress.hz.cat].items;
+const item=items[progress.hz.idx];
+text=item.hz+(isRepeat?'':'，'+item.py+'，'+item.meaning);
+lang='zh-CN';key=progress.hz.cat+'_'+progress.hz.idx;
+markLearned('hz',key);
+}else if(type==='po'){
+const poem=DATA.poems[progress.po.idx];
+text=poem.title+'。'+poem.lines.map(l=>l.t).join('，')+'。'+poem.author;
+lang='zh-CN';key=String(progress.po.idx);
+markLearned('po',key);
+}
+speak(text,lang);
+addTodayCount();
+if(voiceMode==='sound') showToast('🔔 音效模式：点击即可听到提示音');
+}
+function visualFeedback(){
+const active=document.querySelector('.page.active .swipe-card, .page.active .poem-card, .page.active .hanzi-big');
+if(active){active.classList.add('visual-burst');setTimeout(()=>active.classList.remove('visual-burst'),600);}
+}
+
+// ===================== 路由 =====================
+function goTo(page){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(page).classList.add('active');
+if(page==='english') initEnglish();
+if(page==='cantonese') initCantonese();
+if(page==='poem') initPoem();
+if(page==='hanzi') initHanzi();
+if(page==='math') initMath();
+if(page==='settings') updateSettingsPage();
+updateModeTag();
+}
+function updateSettingsPage(){
+const totalEn=DATA.english.categories.reduce((sum,cat)=>sum+cat.items.length,0);
+const totalCa=DATA.cantonese.categories.reduce((sum,cat)=>sum+cat.items.length,0);
+const totalHz=DATA.hanzi.categories.reduce((sum,cat)=>sum+cat.items.length,0);
+const totalPo=DATA.poems.length;
+const learnedTotal=progress.en.learned.length+progress.ca.learned.length+progress.hz.learned.length+progress.po.learned.length;
+const totalAll=totalEn+totalCa+totalHz+totalPo;
+document.getElementById('totalProgress').textContent=Math.round((learnedTotal/totalAll)*100)+'%';
+document.getElementById('voiceModeText').textContent=voiceMode==='voice'?'语音朗读':(voiceMode==='sound'?'音调提示':'静音');
+document.getElementById('firstUseDate').textContent=progress.firstUseDate||'--';
+document.getElementById('totalStudyCount').textContent=progress.totalStudyCount;
+}
+function showResetConfirm(){
+document.getElementById('confirmTitle').textContent='🗑️ 重置所有进度？';
+document.getElementById('confirmText').textContent='这将清除所有学习记录、星星、已学标记，且无法恢复。确定要重置吗？';
+document.getElementById('confirmBtn').onclick=function(){resetProgress();closeConfirm();};
+document.getElementById('confirmModal').classList.add('show');
+}
+function closeConfirm(){document.getElementById('confirmModal').classList.remove('show');}
+
+// ===================== 英语 =====================
+function initEnglish(){
+const catList=document.getElementById('enCategories');
+catList.innerHTML='';
+DATA.english.categories.forEach((cat,i)=>{
+const btn=document.createElement('button');
+btn.className='cat-btn '+(i===progress.en.cat?'active':'');
+btn.textContent=cat.name;
+const catLearned=progress.en.learned.filter(k=>k.startsWith(i+'_')).length;
+if(catLearned>0){const tag=document.createElement('span');tag.className='cat-progress';tag.textContent=catLearned;btn.appendChild(tag);}
+btn.onclick=()=>{progress.en.cat=i;progress.en.idx=0;saveProgress();initEnglish();};
+catList.appendChild(btn);
+});
+renderEnCard();
+}
+function renderEnCard(){
+const items=DATA.english.categories[progress.en.cat].items;
+const item=items[progress.en.idx];
+const key=progress.en.cat+'_'+progress.en.idx;
+const isLearned=progress.en.learned.includes(key);
+const content=document.getElementById('enContent');
+content.innerHTML=`<div class="swipe-card"><div class="emoji-display">${item.emoji}</div><div class="main-text">${item.en}</div><div class="sub-text">${item.cn}</div>${isLearned?'<div class="learned-badge">✓ 已学过</div>':''}<div class="phonetic">${progress.en.idx+1} / ${items.length}</div><div class="progress-dots">${items.map((_,i)=>`<div class="dot ${i===progress.en.idx?'active':''} ${progress.en.learned.includes(progress.en.cat+'_'+i)?'learned':''}"></div>`).join('')}</div><div class="swipe-hint">👆 左右滑动切换</div></div>`;
+setTimeout(()=>speak(item.en,'en-US'),400);
+}
+function prevCard(type){
+if(type==='en'){progress.en.idx=Math.max(0,progress.en.idx-1);saveProgress();renderEnCard();}
+if(type==='ca'){progress.ca.idx=Math.max(0,progress.ca.idx-1);saveProgress();renderCaCard();}
+if(type==='hz'){progress.hz.idx=Math.max(0,progress.hz.idx-1);saveProgress();renderHzCard();}
+}
+function nextCard(type){
+if(type==='en'){const items=DATA.english.categories[progress.en.cat].items;if(progress.en.idx<items.length-1){progress.en.idx++;}else{progress.en.idx=0;}saveProgress();renderEnCard();}
+if(type==='ca'){const items=DATA.cantonese.categories[progress.ca.cat].items;if(progress.ca.idx<items.length-1){progress.ca.idx++;}else{progress.ca.idx=0;}saveProgress();renderCaCard();}
+if(type==='hz'){const items=DATA.hanzi.categories[progress.hz.cat].items;if(progress.hz.idx<items.length-1){progress.hz.idx++;}else{progress.hz.idx=0;}saveProgress();renderHzCard();}
+if(type==='po'){if(progress.po.idx<DATA.poems.length-1){progress.po.idx++;}else{progress.po.idx=0;}saveProgress();renderPoem();}
+}
+
+// ===================== 粤语 =====================
+function initCantonese(){
+const catList=document.getElementById('caCategories');
+catList.innerHTML='';
+DATA.cantonese.categories.forEach((cat,i)=>{
+const btn=document.createElement('button');
+btn.className='cat-btn '+(i===progress.ca.cat?'active':'');
+btn.textContent=cat.name;
+const catLearned=progress.ca.learned.filter(k=>k.startsWith(i+'_')).length;
+if(catLearned>0){const tag=document.createElement('span');tag.className='cat-progress';tag.textContent=catLearned;btn.appendChild(tag);}
+btn.onclick=()=>{progress.ca.cat=i;progress.ca.idx=0;saveProgress();initCantonese();};
+catList.appendChild(btn);
+});
+renderCaCard();
+}
+function renderCaCard(){
+const items=DATA.cantonese.categories[progress.ca.cat].items;
+const item=items[progress.ca.idx];
+const key=progress.ca.cat+'_'+progress.ca.idx;
+const isLearned=progress.ca.learned.includes(key);
+const content=document.getElementById('caContent');
+content.innerHTML=`<div class="swipe-card"><div class="emoji-display">${item.emoji}</div><div class="main-text">${item.ca}</div><div class="sub-text">${item.cn}</div>${isLearned?'<div class="learned-badge">✓ 已学过</div>':''}<div class="phonetic">[${item.py}]</div><div class="progress-dots">${items.map((_,i)=>`<div class="dot ${i===progress.ca.idx?'active':''} ${progress.ca.learned.includes(progress.ca.cat+'_'+i)?'learned':''}"></div>`).join('')}</div></div>`;
+setTimeout(()=>speak(item.ca,'zh-HK'),400);
+}
+
+// ===================== 古诗 =====================
+function initPoem(){renderPoem();}
+function renderPoem(){
+const poem=DATA.poems[progress.po.idx];
+const key=String(progress.po.idx);
+const isLearned=progress.po.learned.includes(key);
+const content=document.getElementById('poemContent');
+content.innerHTML=`<div class="poem-card"><div class="poem-title">${poem.title}</div><div class="poem-author">[${poem.author}]</div>${poem.lines.map((l,i)=>`<div class="poem-line ${progress.po.learned.includes(String(progress.po.idx))?'learned':''}" onclick="speakLine(${i})"><span class="py">${l.p}</span>${l.t}</div>`).join('')}<div class="poem-translation">💡 ${poem.trans}</div>${isLearned?'<div class="learned-badge">✓ 已学过</div>':''}</div><div class="poem-nav"><button class="ctrl-btn btn-play" onclick="speakCurrent('po')">🔊 全文朗读</button><button class="ctrl-btn btn-next" onclick="nextCard('po')">下一首 ➡️</button></div><div class="progress-dots" style="justify-content:center;margin:8px 0">${DATA.poems.map((_,i)=>`<div class="dot ${i===progress.po.idx?'active':''} ${progress.po.learned.includes(String(i))?'learned':''}"></div>`).join('')}</div>`;
+}
+function speakLine(i){
+const poem=DATA.poems[progress.po.idx];
+speak(poem.lines[i].t,'zh-CN');
+addTodayCount();
+}
+
+// ===================== 认字 =====================
+function initHanzi(){
+const catList=document.getElementById('hzCategories');
+catList.innerHTML='';
+DATA.hanzi.categories.forEach((cat,i)=>{
+const btn=document.createElement('button');
+btn.className='cat-btn '+(i===progress.hz.cat?'active':'');
+btn.textContent=cat.name;
+const catLearned=progress.hz.learned.filter(k=>k.startsWith(i+'_')).length;
+if(catLearned>0){const tag=document.createElement('span');tag.className='cat-progress';tag.textContent=catLearned;btn.appendChild(tag);}
+btn.onclick=()=>{progress.hz.cat=i;progress.hz.idx=0;saveProgress();initHanzi();};
+catList.appendChild(btn);
+});
+renderHzCard();
+}
+function renderHzCard(){
+const items=DATA.hanzi.categories[progress.hz.cat].items;
+const item=items[progress.hz.idx];
+const key=progress.hz.cat+'_'+progress.hz.idx;
+const isLearned=progress.hz.learned.includes(key);
+const content=document.getElementById('hzContent');
+content.innerHTML=`<div class="swipe-card" style="min-height:auto"><div class="hanzi-big">${item.hz}</div><div class="hanzi-info"><div class="hanzi-pinyin">${item.py}</div><div class="hanzi-strokes">${item.strokes} 画</div><div class="hanzi-meaning">${item.meaning}</div></div><div class="hanzi-example">📝 组词：${item.ex}</div>${isLearned?'<div class="learned-badge">✓ 已学过</div>':''}<div class="progress-dots">${items.map((_,i)=>`<div class="dot ${i===progress.hz.idx?'active':''} ${progress.hz.learned.includes(progress.hz.cat+'_'+i)?'learned':''}"></div>`).join('')}</div></div>`;
+setTimeout(()=>speak(item.hz+'，'+item.py+'，'+item.meaning,'zh-CN'),400);
+}
+
+// ===================== 计算 =====================
+function initMath(){
+const levels=[{v:5,name:'5以内'},{v:10,name:'10以内'},{v:20,name:'20以内'},{v:50,name:'50以内'}];
+const levelList=document.getElementById('mathLevels');
+levelList.innerHTML='';
+levels.forEach(l=>{
+const btn=document.createElement('button');
+btn.className='level-btn '+(l.v===progress.ma.level?'active':'');
+btn.textContent=l.name;
+btn.onclick=()=>{progress.ma.level=l.v;initMath();generateMath();};
+levelList.appendChild(btn);
+});
+document.getElementById('mathCorrect').textContent=progress.ma.correct;
+document.getElementById('mathWrong').textContent=progress.ma.wrong;
+document.getElementById('mathStreak').textContent=progress.ma.streak;
+generateMath();
+}
+function generateMath(){
+const max=progress.ma.level;
+const isAdd=Math.random()>0.4;
+let a,b,ans;
+if(isAdd){a=rand(1,max-1);b=rand(1,max-a);ans=a+b;}
+else{ans=rand(1,max-1);b=rand(1,max-ans);a=ans+b;}
+progress.ma.current={a,b,ans,isAdd};
+document.getElementById('mathProblem').textContent=`${a} ${isAdd?'+':'-'} ${b} = ?`;
+const choices=[ans];
+while(choices.length<3){
+let wrong=ans+rand(-5,5);
+if(wrong<=0) wrong=rand(1,max);
+if(wrong!==ans && !choices.includes(wrong)) choices.push(wrong);
+}
+shuffle(choices);
+const container=document.getElementById('mathChoices');
+container.innerHTML='';
+choices.forEach(c=>{
+const btn=document.createElement('button');
+btn.className='choice-btn';
+btn.textContent=c;
+btn.onclick=()=>checkMath(c,btn);
+container.appendChild(btn);
+});
+}
+function checkMath(val,btn){
+const cur=progress.ma.current;
+const correct=val===cur.ans;
+if(correct){
+btn.classList.add('correct');
+progress.ma.correct++;progress.ma.streak++;progress.ma.totalAnswered++;
+playTone(800,0.2,'sine');
+addStar('ma',1);
+if(progress.ma.streak>=5){
+showReward('🎉 连胜 x'+progress.ma.streak,'太厉害了！连续答对'+progress.ma.streak+'题！');
+playTone(1000,0.3,'sine');setTimeout(()=>playTone(1200,0.3,'sine'),150);
+}else if(progress.ma.streak%3===0){
+showReward('⭐ 真棒！','连续答对'+progress.ma.streak+'题，获得星星！');
+}
+setTimeout(generateMath,800);
+}else{
+btn.classList.add('wrong');
+progress.ma.wrong++;progress.ma.streak=0;
+playTone(300,0.3,'sawtooth');
+showToast('再想想哦～答案是 '+cur.ans);
+}
+document.getElementById('mathCorrect').textContent=progress.ma.correct;
+document.getElementById('mathWrong').textContent=progress.ma.wrong;
+document.getElementById('mathStreak').textContent=progress.ma.streak;
+addTodayCount();
+}
+
+// ===================== 工具函数 =====================
+function rand(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
+function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}}
+function addStar(type,n){
+progress.stars[type]=(progress.stars[type]||0)+n;
+saveProgress();
+}
+function showReward(emoji,text){
+document.getElementById('rewardEmoji').textContent=emoji;
+document.getElementById('rewardTitle').textContent='真棒！';
+document.getElementById('rewardText').textContent=text;
+document.getElementById('rewardModal').classList.add('show');
+}
+function closeModal(){document.getElementById('rewardModal').classList.remove('show');}
+function showToast(msg){
+const t=document.getElementById('toast');
+t.textContent=msg;
+t.classList.add('show');
+setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ===================== 手势支持 =====================
+let touchStartX=0,touchStartY=0;
+document.addEventListener('touchstart',e=>{touchStartX=e.changedTouches[0].screenX;touchStartY=e.changedTouches[0].screenY;},{passive:true});
+document.addEventListener('touchend',e=>{
+const dx=e.changedTouches[0].screenX-touchStartX;
+const dy=e.changedTouches[0].screenY-touchStartY;
+if(Math.abs(dx)>Math.abs(dy)&&Math.abs(dx)>50){
+const active=document.querySelector('.page.active');
+if(active.id==='english'){dx>0?prevCard('en'):nextCard('en');}
+if(active.id==='cantonese'){dx>0?prevCard('ca'):nextCard('ca');}
+if(active.id==='hanzi'){dx>0?prevCard('hz'):nextCard('hz');}
+if(active.id==='poem'){if(dx<0)nextCard('po');}
+}
+},{passive:true});
+
+// 初始化
+loadProgress();
+</script>
+</body>
+</html>
